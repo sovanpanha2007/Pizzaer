@@ -43,9 +43,9 @@ public class PlayerMovement : MonoBehaviour
     public float speedDampTime = 0.1f;   // smoothing for the Speed parameter
 
     // Cached Animator parameter IDs (faster than using strings every frame).
-    static readonly int SpeedHash      = Animator.StringToHash("Speed");
+    static readonly int SpeedHash = Animator.StringToHash("Speed");
     static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
-    static readonly int JumpHash       = Animator.StringToHash("Jump");
+    static readonly int JumpHash = Animator.StringToHash("Jump");
 
     CharacterController controller;      // Unity's built-in movement collider
     Vector3 velocity;                    // current vertical speed (gravity/jump)
@@ -119,14 +119,14 @@ public class PlayerMovement : MonoBehaviour
         // Jump buffer: remember the exact moment Space was pressed.
         if (Keyboard.current.spaceKey.wasPressedThisFrame) lastJumpPressedTime = Time.time;
 
-        bool canJump   = (Time.time - lastGroundedTime)    <= coyoteTime;     // on/near ground recently
+        bool canJump = (Time.time - lastGroundedTime) <= coyoteTime;     // on/near ground recently
         bool wantsJump = (Time.time - lastJumpPressedTime) <= jumpBufferTime; // pressed Space recently
 
         if (canJump && wantsJump)
         {
             // v = sqrt(2 * g * h) -> the upward speed needed to reach `jumpHeight`.
             velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
-            lastGroundedTime    = -999f; // consume the coyote window (no double jump)
+            lastGroundedTime = -999f; // consume the coyote window (no double jump)
             lastJumpPressedTime = -999f; // consume the buffered press
 
             if (animator != null) animator.SetTrigger(JumpHash);
