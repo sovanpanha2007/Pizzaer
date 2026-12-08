@@ -94,7 +94,14 @@ public class UIManager : MonoBehaviour
     {
         SetTextSafe(winMoneyText, "Great job! You delivered all five pizzas and saved Grandpa Lim's Pizza Shop!\nYou earned $" + totalMoney + "!");
         SetActiveSafe(promptPanel, false);
-        SetActiveSafe(winPanel, true);
+
+        // Keep the HUD visible if the win panel has not been built yet,
+        // otherwise the player would be left with an empty screen.
+        if (winPanel != null)
+        {
+            if (HUDManager.Instance != null) HUDManager.Instance.SetHUDVisible(false);
+            SetActiveSafe(winPanel, true);
+        }
 
         Cursor.lockState = CursorLockMode.None; // let the player click buttons
         Cursor.visible = true;
