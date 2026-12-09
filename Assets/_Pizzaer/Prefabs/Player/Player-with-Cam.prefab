@@ -59,7 +59,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8659962024759152813}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.11486337, y: -0.05027205, z: 0.00582045, w: 0.99209136}
+  m_LocalRotation: {x: 0.06645277, y: 1.3870574e-13, z: -9.237799e-15, w: 0.99778956}
   m_LocalPosition: {x: 0, y: 2.25, z: -4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -450,6 +450,18 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 2513106536502434633, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2513106536502434633, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2513106536502434633, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2513106536502434633, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
       propertyPath: m_LocalPosition.x
       value: -16.49167
       objectReference: {fileID: 0}
@@ -489,6 +501,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2513106536502434633, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3002645003903222259, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
       propertyPath: m_Name
       value: Player-with-Cam
@@ -496,6 +512,22 @@ PrefabInstance:
     - target: {fileID: 3002645003903222259, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
       propertyPath: m_TagString
       value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 6796086072131144663, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 6796086072131144663, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 6796086072131144663, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 6796086072131144663, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
