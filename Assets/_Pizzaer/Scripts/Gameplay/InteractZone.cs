@@ -1,15 +1,18 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
 public enum ZoneType { Shop, House }
 
 // Put on Zone_Shop and Zone_House (root needs a BoxCollider with Is Trigger ON).
+// Player detection accepts the "Player" tag or a PlayerMovement component, so
+// scenes that forget the tag still work.
 [RequireComponent(typeof(BoxCollider))]
 public class InteractZone : MonoBehaviour
 {
     public ZoneType zoneType = ZoneType.House;
 
-    [Tooltip("Only for houses. Must match the number on the house sign.")]
+    [Tooltip("Only for houses. Must match the houseNumber on the matching DeliveryOrder.")]
     public int houseNumber = 1;
 
     [Header("Pickup (shop zone only)")]
@@ -19,21 +22,42 @@ public class InteractZone : MonoBehaviour
     [Header("Drop (house zone only)")]
     public Transform dropSpot;
 
+    [Header("Guide marker")]
+    [Tooltip("Height above this zone's pivot for the floating marker. 0 = use the marker's own height. " +
+             "The level setup fills this from the building's measured bounds.")]
+    public float markerHeight = 0f;
+
+    [Header("Events (NPC receivers, doors, future triggers)")]
+    public UnityEvent onPlayerEntered;
+    public UnityEvent onPlayerExited;
+    public UnityEvent onInteracted;
+
     bool playerInside = false;
+
+    static bool IsPlayer(Collider other)
+    {
+        if (other == null) return false;
+        if (other.CompareTag("Player")) return true;
+
+        // Tag fallback: the CharacterController usually lives on the player root.
+        return other.GetComponentInParent<PlayerMovement>() != null;
+    }
 
     void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Player")) return;
+        if (!IsPlayer(other)) return;
         playerInside = true;
         Debug.Log("[Zone] Player entered " + zoneType + " zone.");
+        if (onPlayerEntered != null) onPlayerEntered.Invoke();
         if (DeliveryManager.Instance != null) DeliveryManager.Instance.PlayerEntered(this);
     }
 
     void OnTriggerExit(Collider other)
     {
-        if (!other.CompareTag("Player")) return;
+        if (!IsPlayer(other)) return;
         playerInside = false;
         Debug.Log("[Zone] Player left " + zoneType + " zone.");
+        if (onPlayerExited != null) onPlayerExited.Invoke();
         if (DeliveryManager.Instance != null) DeliveryManager.Instance.PlayerLeft(this);
     }
 
@@ -51,6 +75,7 @@ public class InteractZone : MonoBehaviour
             else
                 TryDrop();
 
+            if (onInteracted != null) onInteracted.Invoke();
             if (DeliveryManager.Instance != null) DeliveryManager.Instance.Interact(this);
         }
     }

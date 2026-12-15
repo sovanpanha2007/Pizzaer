@@ -2,9 +2,8 @@ using UnityEngine;
 using UnityEngine.Events;
 
 // Counts down the current shift and pushes the remaining time to the HUD.
-// DeliveryManager calls AddTime() when a delivery succeeds, which also shows
-// the green "+15s" popup. If no ShiftTimer is in the scene, the HUD can still
-// be driven directly through HUDManager.UpdateTimer().
+// DeliveryManager calls AddTime() when a delivery succeeds and AddPenalty()
+// for future infractions (jaywalking, restricted areas, etc.).
 public class ShiftTimer : MonoBehaviour
 {
     public static ShiftTimer Instance { get; private set; }
@@ -19,6 +18,7 @@ public class ShiftTimer : MonoBehaviour
     public float remainingSeconds = 180f;
     public bool isRunning;
     public bool isPaused;
+    public bool hasEnded;
 
     [Header("Events")]
     public UnityEvent onShiftEnded;
@@ -37,6 +37,7 @@ public class ShiftTimer : MonoBehaviour
         if (resetOnStart) remainingSeconds = Mathf.Max(0f, shiftDurationSeconds);
         isRunning = startAutomatically;
         isPaused = false;
+        hasEnded = false;
 
         if (HUDManager.Instance != null) HUDManager.Instance.UpdateTimer(remainingSeconds);
     }
@@ -48,17 +49,13 @@ public class ShiftTimer : MonoBehaviour
 
     void Update()
     {
-        if (!isRunning || isPaused) return;
+        if (!isRunning || isPaused || hasEnded) return;
 
         remainingSeconds -= Time.deltaTime;
 
         if (remainingSeconds <= 0f)
         {
-            remainingSeconds = 0f;
-            isRunning = false;
-            PushToHUD();
-            lastHudSecond = 0;
-            if (onShiftEnded != null) onShiftEnded.Invoke();
+            Expire();
             return;
         }
 
@@ -73,7 +70,7 @@ public class ShiftTimer : MonoBehaviour
     // Adds seconds and shows the green bonus popup.
     public void AddTime(int seconds)
     {
-        if (seconds <= 0) return;
+        if (seconds <= 0 || hasEnded) return;
 
         remainingSeconds += seconds;
         lastHudSecond = -1;
@@ -84,11 +81,26 @@ public class ShiftTimer : MonoBehaviour
         if (HUDManager.Instance != null) HUDManager.Instance.ShowTimeBonus(seconds);
     }
 
+    // Subtracts seconds and shows the red penalty popup.
+    public void AddPenalty(int seconds)
+    {
+        if (seconds <= 0 || hasEnded) return;
+
+        remainingSeconds = Mathf.Max(0f, remainingSeconds - seconds);
+        lastHudSecond = -1;
+
+        PushToHUD();
+        if (HUDManager.Instance != null) HUDManager.Instance.ShowTimePenalty(seconds);
+
+        if (remainingSeconds <= 0f && isRunning) Expire();
+    }
+
     // Hard-set the clock (e.g. start/stop a shift from a menu).
     public void SetTime(float seconds, bool run)
     {
         remainingSeconds = Mathf.Max(0f, seconds);
         isRunning = run;
+        hasEnded = false;
         lastHudSecond = -1;
         PushToHUD();
     }
@@ -98,13 +110,37 @@ public class ShiftTimer : MonoBehaviour
 
     public void StartShift()
     {
-        SetTime(shiftDurationSeconds, true);
+        ResetTimer(shiftDurationSeconds);
+        isRunning = true;
     }
 
     public void StopShift()
     {
         isRunning = false;
         isPaused = false;
+    }
+
+    public void ResetTimer(float seconds = -1f)
+    {
+        if (seconds < 0f) seconds = shiftDurationSeconds;
+        remainingSeconds = Mathf.Max(0f, seconds);
+        isPaused = false;
+        hasEnded = false;
+        lastHudSecond = -1;
+        PushToHUD();
+    }
+
+    void Expire()
+    {
+        if (hasEnded) return;
+
+        hasEnded = true;
+        isRunning = false;
+        remainingSeconds = 0f;
+        lastHudSecond = 0;
+        PushToHUD();
+
+        if (onShiftEnded != null) onShiftEnded.Invoke();
     }
 
     void PushToHUD()
