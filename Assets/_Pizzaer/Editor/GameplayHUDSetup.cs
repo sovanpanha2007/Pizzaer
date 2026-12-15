@@ -108,10 +108,11 @@ public static class GameplayHUDSetup
         ConfigureCanvas(canvasGO);
         EnsureEventSystem(scene, userRequested);
 
-        // Rebuild generated panels so old copies never stack up.
-        DestroyNamed(canvasGO.transform, HUDRootName, userRequested);
-        DestroyNamed(canvasGO.transform, DialogueName, userRequested);
-        DestroyNamed(canvasGO.transform, ResultName, userRequested);
+        // Generated panels are reused in place; only stale duplicates of a
+        // generated name are cleaned up, so the scene file stays stable.
+        RemoveDuplicateChildren(canvasGO.transform, HUDRootName);
+        RemoveDuplicateChildren(canvasGO.transform, DialogueName);
+        RemoveDuplicateChildren(canvasGO.transform, ResultName);
 
         RectTransform hudRoot = CreateRect(HUDRootName, canvasGO.transform, userRequested);
         Stretch(hudRoot, 0, 0, 0, 0);
@@ -221,10 +222,14 @@ public static class GameplayHUDSetup
         bonusRT.anchoredPosition = new Vector2(0, -108);
         bonusRT.sizeDelta = new Vector2(-20, 34);
 
-        CanvasGroup bonusGroup = bonus.gameObject.AddComponent<CanvasGroup>();
-        bonusGroup.alpha = 0f;
-        bonusGroup.interactable = false;
-        bonusGroup.blocksRaycasts = false;
+        CanvasGroup bonusGroup = bonus.GetComponent<CanvasGroup>();
+        if (bonusGroup == null) bonusGroup = bonus.gameObject.AddComponent<CanvasGroup>();
+        if (bonusGroup != null)
+        {
+            bonusGroup.alpha = 0f;
+            bonusGroup.interactable = false;
+            bonusGroup.blocksRaycasts = false;
+        }
         bonus.gameObject.SetActive(false);
 
         // ------------------------------------------------------------- Status badge
@@ -542,6 +547,20 @@ public static class GameplayHUDSetup
         else UnityEngine.Object.DestroyImmediate(existing.gameObject);
     }
 
+    // Unity appends " (1)", " (2)" to a name on a collision. Anything like
+    // that under the Canvas is a leftover copy of a generated panel.
+    static void RemoveDuplicateChildren(Transform parent, string name)
+    {
+        for (int i = parent.childCount - 1; i >= 0; i--)
+        {
+            Transform child = parent.GetChild(i);
+            if (child.name == name) continue;
+            if (!child.name.StartsWith(name + " (")) continue;
+
+            UnityEngine.Object.DestroyImmediate(child.gameObject);
+        }
+    }
+
     // ---------------------------------------------------------------- visual helpers
 
     static readonly Color RoundedPanelColor = new Color32(26, 26, 26, 191);   // #1A1A1A @ 75%
@@ -602,6 +621,24 @@ public static class GameplayHUDSetup
 
     static RectTransform CreateRect(string name, Transform parent, bool undo)
     {
+        // Reuse a matching child when it already exists. Rebuilding from
+        // scratch every pass would change every fileID in the scene file and
+        // bury real changes in diff noise.
+        Transform existing = parent.Find(name);
+        if (existing != null)
+        {
+            RectTransform found = existing as RectTransform;
+            if (found != null)
+            {
+                found.gameObject.layer = 5; // UI
+                found.SetParent(parent, false);
+                return found;
+            }
+
+            if (undo) Undo.DestroyObjectImmediate(existing.gameObject);
+            else UnityEngine.Object.DestroyImmediate(existing.gameObject);
+        }
+
         GameObject go = new GameObject(name, typeof(RectTransform));
         go.layer = 5; // UI
         if (undo) Undo.RegisterCreatedObjectUndo(go, "Create " + name);
@@ -612,7 +649,10 @@ public static class GameplayHUDSetup
     static RectTransform CreatePanel(string name, Transform parent, Color color, bool undo)
     {
         RectTransform rect = CreateRect(name, parent, undo);
-        Image image = undo ? Undo.AddComponent<Image>(rect.gameObject) : rect.gameObject.AddComponent<Image>();
+        Image image = rect.GetComponent<Image>();
+        if (image == null)
+            image = undo ? Undo.AddComponent<Image>(rect.gameObject) : rect.gameObject.AddComponent<Image>();
+
         image.sprite = RoundedSprite;
         image.type = Image.Type.Sliced;
         image.color = color;
@@ -636,9 +676,10 @@ public static class GameplayHUDSetup
         bool undo)
     {
         RectTransform rect = CreateRect(name, parent, undo);
-        TextMeshProUGUI text = undo
-            ? Undo.AddComponent<TextMeshProUGUI>(rect.gameObject)
-            : rect.gameObject.AddComponent<TextMeshProUGUI>();
+        TextMeshProUGUI text = rect.GetComponent<TextMeshProUGUI>();
+        if (text == null)
+            text = undo ? Undo.AddComponent<TextMeshProUGUI>(rect.gameObject)
+                        : rect.gameObject.AddComponent<TextMeshProUGUI>();
 
         text.font = DefaultFont;
         text.text = content;
@@ -666,7 +707,9 @@ public static class GameplayHUDSetup
         Image image = rect.GetComponent<Image>();
         image.raycastTarget = true;
 
-        Button button = undo ? Undo.AddComponent<Button>(rect.gameObject) : rect.gameObject.AddComponent<Button>();
+        Button button = rect.GetComponent<Button>();
+        if (button == null)
+            button = undo ? Undo.AddComponent<Button>(rect.gameObject) : rect.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
         button.navigation = new Navigation { mode = Navigation.Mode.None };
 

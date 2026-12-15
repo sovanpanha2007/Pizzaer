@@ -22,6 +22,11 @@ public class InteractZone : MonoBehaviour
     [Header("Drop (house zone only)")]
     public Transform dropSpot;
 
+    [Header("Guide marker")]
+    [Tooltip("Height above this zone's pivot for the floating marker. 0 = use the marker's own height. " +
+             "The level setup fills this from the building's measured bounds.")]
+    public float markerHeight = 0f;
+
     [Header("Events (NPC receivers, doors, future triggers)")]
     public UnityEvent onPlayerEntered;
     public UnityEvent onPlayerExited;
