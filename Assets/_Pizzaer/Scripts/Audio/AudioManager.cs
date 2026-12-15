@@ -53,12 +53,13 @@ public class AudioManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name == "MainMenu")
+        if (scene.name == "MainMenu" || scene.name == "GameMenu")
         {
             PlayMusic(menuMusic);
         }
-        else if (scene.name == "Town")
+        else if (scene.name.StartsWith("Town"))
         {
+            // Town, Town 2, Town 3... all share the town track.
             PlayMusic(townMusic);
         }
     }

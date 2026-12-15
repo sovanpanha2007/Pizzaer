@@ -22,9 +22,10 @@ public class MainMenu : MonoBehaviour
         storyPanel.SetActive(true);
     }
 
-    // Button: Start (on story panel) -> load the town
+    // Button: Start (on story panel) -> load the first level
     public void OnStartGame()
     {
+        LevelProgress.ResetForNewGame();
         SceneManager.LoadScene("Town");
     }
 
