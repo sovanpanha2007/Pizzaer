@@ -37,6 +37,17 @@ public class PizzaPickUp : MonoBehaviour
         transform.rotation = holdPoint.rotation;
     }
 
+    // Used by a customer NPC: attach to its hand point without becoming "held by the player".
+    // holdPoint stays null on purpose, so IsHeld is false and the shop's PickUp can take the pizza back.
+    public void HandTo(Transform target)
+    {
+        if (rb != null) rb.isKinematic = true;
+        if (col != null) col.enabled = false;
+        transform.SetParent(target, false);
+        transform.localPosition = Vector3.zero;
+        transform.localRotation = Quaternion.identity;
+    }
+
     // Put it back in the world at a position (used at the house later).
     public void Drop(Vector3 position)
     {
