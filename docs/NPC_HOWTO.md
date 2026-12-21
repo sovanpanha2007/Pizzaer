@@ -9,7 +9,9 @@ The NPC prefabs belong to Viset (see [WORK_RULES.md](WORK_RULES.md) 1.5). Ask hi
 ## How to hook up
 
 1. **Drag the prefab into the scene** from `Prefabs/Gameplay/`. Do **not** Unpack it (WORK_RULES 1.4).
-2. **Place it** on the ground where you want it. You may change position and rotation. Two more things are fine to change on the scene copy, because they are made for it: the **Role** on the `NPC` component, and the Walker / Customer fields listed below.
+2. **Place it** on the ground where you want it. Position and rotation are allowed overrides.
+   - **Exception, pending the team's OK:** changing the **Role** (on `NPC`) and the Walker / Customer fields (below) on the scene copy is **not yet allowed** by WORK_RULES 1.4 rule 9, which permits only position, rotation and `houseNumber`. Agree it with the team before you push. A rule amendment has been proposed.
+   - NPCs go into Town 2 by whoever is editing that scene.
 3. **Pick the Role** on the `NPC` component: `Walker` (default) or `Customer`. The other behaviour switches itself off.
 4. Follow the Walker or Customer list below.
 5. **Press Play and watch the Console.** Any problem is logged as a warning that starts with `[NPC]`. See Troubleshooting.
@@ -20,18 +22,18 @@ Walkers pick random points around where you placed them, pause now and then, and
 
 | Field (on `NPC Walker`) | Default | Meaning |
 |---|---|---|
-| `radius` | 6 | How far (m) it may wander from where you put it |
-| `moveSpeed` | 1.2 | Walk speed (m/s) |
-| `turnSpeed` | 200 | Turn speed (degrees/s) |
-| `pauseChance` | 0.5 | Chance (0 to 1) of stopping when it reaches a point |
-| `pauseMinSeconds` / `pauseMaxSeconds` | 1 / 4 | How long a pause lasts |
-| `walkClipNaturalSpeed` | 1.32 | Speed the walk animation was made for. Leave it alone unless the feet slide |
+| Radius | 6 | How far (m) it may wander from where you put it |
+| Move Speed | 1.2 | Walk speed (m/s) |
+| Turn Speed | 200 | Turn speed (degrees/s) |
+| Pause Chance | 0.5 | Chance (0 to 1) of stopping when it reaches a point |
+| Pause Min Seconds / Pause Max Seconds | 1 / 4 | How long a pause lasts |
+| Walk Clip Natural Speed | 1.32 | Speed the walk animation was made for. Leave it alone unless the feet slide |
 
 Checklist:
-- The ground must have a **collider** (road, terrain, floor). No collider means it thinks there is no ground and stays near home.
+- The ground must have a **collider** (road, terrain, floor). With no collider under it, it falls through and keeps being put back (see the warning in Troubleshooting). A Walker needs nothing else in the scene.
 - Place it **on the surface it should roam**. It only accepts ground up to about **1 m above** its start height. A rooftop or a high balcony is ignored.
 - Spawn at least **0.6 m away from walls**, or it may start stuck.
-- Keep its spot and `radius` **away from `InteractZone` areas** (shop and houses), so it does not stroll through the player's delivery spots.
+- Keep its spot and `radius` **away from the shop and house zones**, so it does not stroll through the player's delivery spots.
 - Walkers route around the player. They do not push.
 
 ### Customer
@@ -40,33 +42,36 @@ A customer waits near a house. When the player delivers the pizza there, it take
 
 | Field (on `NPC Customer`) | Default | Meaning |
 |---|---|---|
-| `zoneOverride` | empty | The house's `Zone_House`. Leave empty to auto-find |
-| `maxZoneDistance` | 8 | Auto-find only looks this far (m) for a House zone |
-| `takeDistance` | 1 | Pizza counts as delivered if it lands this close (m) to the zone's drop spot |
-| `turnSpeed` | 240 | Turn speed towards the player (degrees/s) |
+| Zone Override | empty | The house's zone (`Zone_House_<n>`). Leave empty to auto-find |
+| Max Zone Distance | 8 | Auto-find only looks this far (m, flat, height ignored) for a House zone |
+| Take Distance | 1 | Pizza counts as delivered if it lands this close (m) to the zone's Drop Spot |
+| Turn Speed | 240 | Turn speed towards the player (degrees/s) |
 
 Checklist:
 - Put it **on the ground**. Customers have **no gravity**, so they stay exactly at the height you place them.
-- Place it **within about 8 m of the house's `Zone_House`** and rotate it to face the door or the street. It turns to the player when it takes the pizza.
-- Auto-find only sees **active** House zones. If the zone is inactive, or the house is further than 8 m, or two houses are close together, **drag the `Zone_House` object into `Zone Override`**.
-- The zone's `pizza` field must hold the **shared pizza** (the same one the shop picks up).
+- Place it **within about 8 m of the house's Drop Spot** and rotate it to face the door or the street. It turns to the player when it takes the pizza.
+- Auto-find only sees **active** House zones. If the zone is inactive, or the house is further than 8 m, or two houses are close together, **drag `Zone_House_<n>` into Zone Override**.
+- The zone's Pizza field must hold the **shared pizza** (the same one the shop picks up). In Town 2 the level setup tool (`Tools/PIZZAER/Setup Town 2 Level`) creates `Zone_House_1..5` and the shop zone and assigns the pizza; Town already has it set in the scene. Only hand-made sandboxes need it set by hand.
 - The customer **keeps the pizza** until the player picks up the next one at the shop. That is normal.
 - **Do not destroy** a Customer while it holds the pizza. The shared pizza would go with it.
 - **Do not parent props** (hats, signs) to the `PizzaHoldPoint` child. Anything under it is treated as the pizza and puts the arms in the holding pose.
-- On the **last delivery** the customer does not turn or wave. The win screen freezes time (`Time.timeScale = 0`) first. That is expected.
-- Customers rely on the `InteractZone` firing `onInteracted` right after the pizza is dropped. Don't change that order in `InteractZone`.
+- On the **last delivery** the customer does take the pizza, but does not turn or wave: the win screen sets `Time.timeScale` to 0 before it can. That is expected.
+
+### A Customer needs in the scene
+
+- A player (`PlayerMovement`) and a `Core_GameManager`.
+- A `Zone_Shop` and a House zone with its **Drop Spot** set.
+- The **Pizza** field of both zones set to the one shared pizza.
+
+Easiest check: Town 2, where the setup tool already made all of this. A hand-made sandbox needs it built by hand.
+
+Example of a working Customer: Role = Customer, Zone Override = `Zone_House_<n>` (or empty), and that zone's Pizza = the shared pizza.
 
 ## Test in your own sandbox
 
-Do not test in `Town.unity` or someone else's sandbox. Copy the prefab into your own `Sandbox_<Name>` scene, check the checklist above, press Play.
+Do not test in `Town.unity` or someone else's sandbox (WORK_RULES 1.5). **Drag** the prefab into your own `Sandbox_<Name>` scene, check the checklist above, press Play.
 
-`Sandbox_Viseth` already has a working example (a `WalkerTest` object with two walkers, a `CustomerTest` object with two customers). Its menu items belong to the owner and change only that scene:
-
-- `Pizzaer/Setup Viseth Walker Test`
-- `Pizzaer/Setup Viseth Customer Test`
-- `Pizzaer/Setup Viseth Pizza`
-
-Each one does nothing the second time. Open the scene and look at the customers' fields as a model.
+**Owner only:** the `Pizzaer/Setup Viseth ...` menu items (Walker Test, Customer Test, Pizza) are for Viset. **Do not run them.** Each one opens `Sandbox_Viseth.unity` in single mode with no save prompt, so it would drop unsaved changes in the scene you have open.
 
 ## Rebuilding the prefabs (owner only)
 
@@ -85,13 +90,13 @@ Look for the text in the Console.
 | `has no Animator in its children; it will move without animation` | A Walker has no Animator under it | Use an untouched prefab; the Animator is on the child `Model` |
 | `fell below the ground and was put back at its start position` | It dropped 5 m below its start | Check there is ground collider under its roam area |
 | `has no PizzaHoldPoint; it cannot take a pizza` | The child `PizzaHoldPoint` is missing | Re-drag the prefab; never delete that child |
-| `found no active House zone within 8 m` | No active House zone near it | Move it closer, activate the zone, or set `Zone Override` |
-| `zone <name> has no Pizza set, so the delivery can't be detected` | The `Zone_House` has an empty `pizza` field | Assign the shared pizza to the zone |
+| `found no active House zone within 8 m` | No active House zone near it | Move it closer, activate the zone, or set Zone Override |
+| `zone <name> has no Pizza set, so the delivery can't be detected` | The zone has an empty Pizza field | Assign the shared pizza to the zone |
 | `has no Animator in its children; it takes the pizza without waving` | A Customer has no Animator under it | Use an untouched prefab |
 | `NPCHoldPose is missing a hold point or arm bone; no hold pose` | The prefab's arm references are broken | Ask Viset to run `Pizzaer/Build NPC Prefabs` |
 
 Other symptoms:
-- **Walker stands still / jitters:** check ground collider, walls closer than 0.6 m, and ground height (see Walker checklist).
-- **Customer ignores the delivery:** no warning means the pizza landed more than `takeDistance` from the drop spot, or it was the wrong house. Check the zone's `dropSpot`.
+- **Walker stands still / jitters:** check Role is set to Walker, ground collider, walls closer than 0.6 m, and ground height (see Walker checklist).
+- **Customer ignores the delivery:** no warning means the pizza landed more than Take Distance from the drop spot, or it was the wrong house. Check the zone's Drop Spot.
 
 Asset credit for the NPC models is in the root [README.md](../README.md) under **Asset Use**.
