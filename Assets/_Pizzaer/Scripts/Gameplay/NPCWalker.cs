@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Walker behaviour of the NPC_* prefabs: strolls to random points around where it was placed,
@@ -14,6 +15,12 @@ public class NPCWalker : MonoBehaviour
     [SerializeField] private float moveSpeed = 1.2f;
     [Tooltip("Turn speed in degrees per second.")]
     [SerializeField] private float turnSpeed = 200f;
+
+    [Header("Patrol (optional)")]
+    [Tooltip("Optional. An object whose children are waypoints (world positions), walked in order and looped. " +
+             "While set (with 2 or more children) the walker follows the path instead of wandering and has no home leash. " +
+             "For a back-and-forth walk list the points back again. Empty = random wandering.")]
+    [SerializeField] private Transform patrolPath;
 
     [Header("Pausing")]
     [Tooltip("Chance (0-1) that the NPC stops for a moment when it reaches a point.")]
@@ -33,6 +40,8 @@ public class NPCWalker : MonoBehaviour
 
     const float ArriveDistance = 0.3f;
     const float MinTargetDistance = 1.5f;
+    // Patrol recovery: after a block the NPC steps to a point within this many MinTargetDistances of where it stands.
+    const float PatrolRecoveryRadiusFactor = 2f;
     const float Acceleration = 6f;
     const float LeashMultiplier = 1.5f;
     const float FallResetDepth = 5f;
@@ -74,6 +83,13 @@ public class NPCWalker : MonoBehaviour
     bool headingHome;
     bool warnedNoAnimator;
 
+    // Patrol state (only used when patrolling is true).
+    readonly List<Vector3> waypoints = new List<Vector3>();
+    bool patrolling;
+    int patrolIndex;          // waypoint being walked to
+    int lastReachedIndex = -1; // last waypoint actually reached, -1 = none yet
+    bool recovering;          // target is a recovery point, not a waypoint
+
     /// <summary>True while the NPC is standing still on purpose (a random pause), not trying to walk.</summary>
     public bool IsPausing => pauseTimer > 0f;
     public float Radius => radius;
@@ -108,7 +124,24 @@ public class NPCWalker : MonoBehaviour
     void Start()
     {
         home = transform.position;
+        ReadPatrolPath();
         BeginRoaming();
+    }
+
+    // Reads the waypoint positions once. A path with fewer than 2 children is ignored (random wandering).
+    void ReadPatrolPath()
+    {
+        waypoints.Clear();
+        patrolling = false;
+        if (patrolPath == null) return;
+        for (int i = 0; i < patrolPath.childCount; i++) waypoints.Add(patrolPath.GetChild(i).position);
+        if (waypoints.Count < 2)
+        {
+            Debug.LogWarning($"[NPC] {name}: patrol path '{patrolPath.name}' needs at least 2 child waypoints; wandering randomly instead.", this);
+            waypoints.Clear();
+            return;
+        }
+        patrolling = true;
     }
 
     /// <summary>
@@ -122,6 +155,8 @@ public class NPCWalker : MonoBehaviour
         rng = new System.Random(seed);
         failures = 0;
         headingHome = false;
+        recovering = false;
+        lastReachedIndex = -1;
         currentSpeed = 0f;
         stuckDetector.Reset();
         BeginRoaming();
@@ -130,6 +165,7 @@ public class NPCWalker : MonoBehaviour
     void BeginRoaming()
     {
         target = home;
+        if (patrolling) patrolIndex = NPCLogic.FindNearestIndex(transform.position, waypoints, float.PositiveInfinity);
         // Random first pause so several walkers placed together don't move in step.
         pauseTimer = (float)rng.NextDouble() * pauseMaxSeconds;
     }
@@ -168,7 +204,7 @@ public class NPCWalker : MonoBehaviour
     // Turns towards the target and returns the speed the NPC wants to walk at this frame.
     float StepTowardsTarget(float dt)
     {
-        if (!headingHome && HorizontalDistance(transform.position, home) > radius * LeashMultiplier)
+        if (!patrolling && !headingHome && HorizontalDistance(transform.position, home) > radius * LeashMultiplier)
         {
             headingHome = true;
             target = home;
@@ -202,14 +238,77 @@ public class NPCWalker : MonoBehaviour
         failures = 0;
         headingHome = false;
         stuckDetector.Reset();
+        if (patrolling)
+        {
+            OnArrivedPatrol();
+            return;
+        }
         if (rng.NextDouble() < pauseChance)
             pauseTimer = Mathf.Lerp(pauseMinSeconds, pauseMaxSeconds, (float)rng.NextDouble());
         else
             ChooseTarget();
     }
 
+    void OnArrivedPatrol()
+    {
+        if (recovering)
+        {
+            // A recovery point is not a waypoint: carry on to the waypoint that was being walked to.
+            recovering = false;
+            target = waypoints[patrolIndex];
+            return;
+        }
+        lastReachedIndex = patrolIndex;
+        patrolIndex = (patrolIndex + 1) % waypoints.Count;
+        if (rng.NextDouble() < pauseChance)
+            pauseTimer = Mathf.Lerp(pauseMinSeconds, pauseMaxSeconds, (float)rng.NextDouble());
+        else
+            target = waypoints[patrolIndex];
+    }
+
+    void HandleBlockedPatrol(Vector3 blockedDirection)
+    {
+        failures++;
+        stuckDetector.Reset();
+        currentSpeed = 0f;
+
+        if (failures >= MaxFailuresBeforeHome)
+        {
+            // Give up on this leg: go back to the last waypoint reached (or the one aimed at if none yet).
+            failures = 0;
+            recovering = false;
+            if (lastReachedIndex >= 0) patrolIndex = lastReachedIndex;
+            target = waypoints[patrolIndex];
+            return;
+        }
+
+        float minDistance = MinTargetDistance * scale;
+        float recoveryRadius = PatrolRecoveryRadiusFactor * minDistance;
+        for (int i = 0; i < TargetGroundTries; i++)
+        {
+            float cone = i >= NarrowRecoveryTries ? WideRecoveryCone : NPCLogic.DefaultRecoveryCone;
+            Vector3 candidate = NPCLogic.PickRecoveryTarget(transform.position, recoveryRadius, transform.position, blockedDirection, minDistance, cone, rng);
+            Vector3 toCandidate = candidate - transform.position;
+            toCandidate.y = 0f;
+            if (HasGroundAt(candidate) && !IsDirectionBlocked(toCandidate.normalized))
+            {
+                target = candidate;
+                recovering = true;
+                return;
+            }
+        }
+        recovering = false;
+        target = waypoints[patrolIndex];
+    }
+
     void ChooseTarget()
     {
+        if (patrolling)
+        {
+            recovering = false;
+            target = waypoints[patrolIndex];
+            return;
+        }
         for (int i = 0; i < TargetGroundTries; i++)
         {
             Vector3 candidate = NPCLogic.PickWanderTarget(home, radius, transform.position, MinTargetDistance * scale, rng);
@@ -225,6 +324,11 @@ public class NPCWalker : MonoBehaviour
 
     void HandleBlocked(Vector3 blockedDirection)
     {
+        if (patrolling)
+        {
+            HandleBlockedPatrol(blockedDirection);
+            return;
+        }
         failures++;
         stuckDetector.Reset();
         currentSpeed = 0f;
@@ -321,7 +425,9 @@ public class NPCWalker : MonoBehaviour
         currentSpeed = 0f;
         failures = 0;
         headingHome = false;
+        recovering = false;
         stuckDetector.Reset();
+        if (patrolling) patrolIndex = NPCLogic.FindNearestIndex(transform.position, waypoints, float.PositiveInfinity);
         ChooseTarget();
     }
 
@@ -335,6 +441,25 @@ public class NPCWalker : MonoBehaviour
     {
         Gizmos.color = Color.cyan;
         Vector3 center = Application.isPlaying ? home : transform.position;
+        if (patrolPath != null && patrolPath.childCount >= 2)
+        {
+            DrawPatrolGizmos();
+            return;
+        }
         Gizmos.DrawWireSphere(center, radius);
+    }
+
+    // The path as a closed loop: spheres at the waypoints (first one bigger), lines between them.
+    void DrawPatrolGizmos()
+    {
+        Gizmos.color = Color.yellow;
+        int n = patrolPath.childCount;
+        for (int i = 0; i < n; i++)
+        {
+            Vector3 a = patrolPath.GetChild(i).position;
+            Vector3 b = patrolPath.GetChild((i + 1) % n).position;
+            Gizmos.DrawSphere(a, i == 0 ? 0.15f : 0.08f);
+            Gizmos.DrawLine(a, b);
+        }
     }
 }
