@@ -60,7 +60,7 @@ Transform:
   m_GameObject: {fileID: 8659962024759152813}
   serializedVersion: 2
   m_LocalRotation: {x: 0.06645277, y: 1.3870574e-13, z: -9.237799e-15, w: 0.99778956}
-  m_LocalPosition: {x: 0, y: 2.25, z: -4}
+  m_LocalPosition: {x: 0, y: 3, z: -5.3333335}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -231,7 +231,7 @@ Transform:
   m_GameObject: {fileID: 8767365972844575755}
   serializedVersion: 2
   m_LocalRotation: {x: 0.066452764, y: 1.3870571e-13, z: -9.237576e-15, w: 0.9977896}
-  m_LocalPosition: {x: 0, y: 2.25, z: -4}
+  m_LocalPosition: {x: 0, y: 3, z: -5.3333335}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -412,6 +412,8 @@ MonoBehaviour:
       Input:
         InputAction: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
         Gain: 1
+        LegacyInput: 
+        LegacyGain: 1
         CancelDeltaTime: 1
       InputValue: 0
       Driver:
@@ -423,6 +425,8 @@ MonoBehaviour:
       Input:
         InputAction: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
         Gain: -1
+        LegacyInput: 
+        LegacyGain: 1
         CancelDeltaTime: 1
       InputValue: 0
       Driver:
@@ -434,6 +438,8 @@ MonoBehaviour:
       Input:
         InputAction: {fileID: 0}
         Gain: 1
+        LegacyInput: 
+        LegacyGain: 1
         CancelDeltaTime: 0
       InputValue: 0
       Driver:
@@ -515,15 +521,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6796086072131144663, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
       propertyPath: m_LocalScale.x
-      value: 50
+      value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 6796086072131144663, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
       propertyPath: m_LocalScale.y
-      value: 50
+      value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 6796086072131144663, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
       propertyPath: m_LocalScale.z
-      value: 50
+      value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 6796086072131144663, guid: 3df850d2ac76708aeb6fab4f960b2f35, type: 3}
       propertyPath: m_ConstrainProportionsScale

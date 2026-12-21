@@ -17,6 +17,7 @@ public class HUDManager : MonoBehaviour
     public TMP_Text missionTitleText;
     public TMP_Text objectiveText;
     public TMP_Text deliveryCounterText;
+    public TMP_Text moneyText;
 
     [Header("Timer Panel")]
     public TMP_Text timerLabelText;
@@ -47,6 +48,7 @@ public class HUDManager : MonoBehaviour
     static readonly Color ReadyColor = new Color32(230, 230, 230, 255);        // #E6E6E6
     static readonly Color CarryingColor = new Color32(255, 112, 67, 255);      // warm amber/red
     static readonly Color NormalTimerColor = Color.white;
+    static readonly Color PenaltyColor = new Color32(231, 76, 60, 255);        // #E74C3C
 
     Vector2 bonusBasePosition;
     Coroutine bonusRoutine;
@@ -130,6 +132,7 @@ public class HUDManager : MonoBehaviour
         if (bonusText != null) bonusText.color = BonusColor;
         if (statusText != null) statusText.color = ReadyColor;
         if (deliveryCounterText != null) deliveryCounterText.color = Color.white;
+        if (moneyText != null) moneyText.color = MissionAccentColor;
     }
 
     // ---------------------------------------------------------------- Mission
@@ -147,6 +150,11 @@ public class HUDManager : MonoBehaviour
             int current = Mathf.Clamp(currentDeliveries, 0, Mathf.Max(0, target));
             deliveryCounterText.text = "Deliveries: " + current + " / " + target;
         }
+    }
+
+    public void UpdateMoney(int amount)
+    {
+        if (moneyText != null) moneyText.text = "$" + amount;
     }
 
     // ---------------------------------------------------------------- Carry state
@@ -201,14 +209,25 @@ public class HUDManager : MonoBehaviour
     // Shows "+15s Speed Bonus!" and slides/fades it out over 1.5 seconds.
     public void ShowTimeBonus(int bonusSeconds)
     {
+        ShowTimedPopup("+" + Mathf.Max(0, bonusSeconds) + "s Speed Bonus!", BonusColor);
+    }
+
+    // Red counterpart used by future infractions (jaywalking, wrong house, ...).
+    public void ShowTimePenalty(int penaltySeconds)
+    {
+        ShowTimedPopup("-" + Mathf.Max(0, penaltySeconds) + "s Time Penalty!", PenaltyColor);
+    }
+
+    void ShowTimedPopup(string message, Color color)
+    {
         if (bonusText == null) return;
 
         if (bonusCanvasGroup == null) bonusCanvasGroup = bonusText.GetComponent<CanvasGroup>();
         if (bonusCanvasGroup == null) bonusCanvasGroup = bonusText.gameObject.AddComponent<CanvasGroup>();
-        if (bonusText != null) bonusBasePosition = bonusText.rectTransform.anchoredPosition;
+        bonusBasePosition = bonusText.rectTransform.anchoredPosition;
 
-        bonusText.text = "+" + Mathf.Max(0, bonusSeconds) + "s Speed Bonus!";
-        bonusText.color = BonusColor;
+        bonusText.text = message;
+        bonusText.color = color;
         bonusText.gameObject.SetActive(true);
 
         if (bonusRoutine != null) StopCoroutine(bonusRoutine);
