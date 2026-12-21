@@ -88,7 +88,7 @@ These are configured in Unity's Build Settings (`EditorBuildSettings.asset`):
 | **`Main.unity`** | Full level staging and environment assembly scene used during development to calibrate lighting, props, and city layout. |
 | **`Sandbox/Sandbox_Panha.unity`** | Lead programmer sandbox for verifying delivery order logic, `DeliveryManager` state machine, and HUD communication in isolation. |
 | **`Sandbox/Sandbox_Soth.unity`** | UI and Audio developer sandbox for testing dialogue typewriter effects, UI canvases, button callbacks, and sound transitions. |
-| **`Sandbox/Sandbox_Viseth.unity`** | Gameplay developer sandbox for tuning third-person character locomotion, jump feel, Cinemachine camera tracking, and trigger colliders. |
+| **`Sandbox/Sandbox_Viseth.unity`** | Gameplay developer sandbox for tuning third-person character locomotion, Cinemachine camera tracking, and trigger colliders. |
 
 ---
 
@@ -179,7 +179,7 @@ The project was developed collaboratively with clear separation of ownership acr
 |:---|:---|:---|:---|:---|
 | **Dina** | [`dina-seng`](https://github.com/dina-seng) | **Level Builder, Integrator & Build Engineer** | • Designed and assembled the 3D town level (`Town.unity`, `Main.unity`).<br>• Configured environment prefabs (`Env_`, barriers, garden, roads, houses, shops).<br>• Supervised URP pipeline setup, lighting, and colliders.<br>• Managed Git merges, resolved integration conflicts, and produced the standalone Windows release build. | `Scenes/Town.unity`<br>`Scenes/Main.unity`<br>`Prefabs/Environment/*`<br>`Models/`, `Materials/`<br>`install/Pizzaner.exe` |
 | **Panha (Sue)** | [`sovanpanha2007`](https://github.com/sovanpanha2007) | **Team Lead & Core Systems Engineer** | • Coordinated agile project milestones, daily standups, and documentation.<br>• Programmed core game architecture: `DeliveryManager.cs` and `DeliveryOrder.cs`.<br>• Programmed HUD and screen controller: `UIManager.cs`.<br>• Integrated order progression, cash tracking, win conditions, and UI notifications. | `Scripts/Core/*`<br>`Scripts/UI/UIManager.cs`<br>`Prefabs/Core/Core_GameManager`<br>`docs/PLAN.md`, `docs/ARCHITECTURE.md` |
-| **Viset** | [`lancd`](https://github.com/lancd) | **Gameplay & Mechanics Engineer** | • Implemented 3rd-person movement with jump, sprint, and camera rotation (`PlayerMovement.cs`).<br>• Built spatial interaction trigger zones (`InteractZone.cs`).<br>• Engineered dynamic 3D floating navigational marker (`TargetMarker.cs`).<br>• Programmed pizza pickup and attachment system (`PizzaPickUp.cs`) and `MainMenu.cs`. | `Scripts/Gameplay/*`<br>`Scripts/UI/MainMenu.cs`<br>`Prefabs/Player/*`<br>`Prefabs/Gameplay/*` |
+| **Viset** | [`lancd`](https://github.com/lancd) | **Gameplay & Mechanics Engineer** | • Implemented 3rd-person movement with sprint and camera rotation (`PlayerMovement.cs`).<br>• Built spatial interaction trigger zones (`InteractZone.cs`).<br>• Engineered dynamic 3D floating navigational marker (`TargetMarker.cs`).<br>• Programmed pizza pickup and attachment system (`PizzaPickUp.cs`) and `MainMenu.cs`. | `Scripts/Gameplay/*`<br>`Scripts/UI/MainMenu.cs`<br>`Prefabs/Player/*`<br>`Prefabs/Gameplay/*` |
 | **Soth** | [`PSoth911`](https://github.com/PSoth911) | **UI/UX Designer, Audio Lead & Narrative Writer** | • Authored the storyline, character dialogue, and order script (`docs/STORY.md`).<br>• Designed UI canvas aesthetics (HUD, prompt boxes, dialogue window, win screen).<br>• Programmed `TypewriterEffect.cs` for immersive dialogue animations.<br>• Curated and integrated all sound effects, music tracks, and `AudioManager.cs`. | `Scenes/GameMenu.unity`<br>`Scripts/Audio/*`<br>`Scripts/UI/TypewriterEffect.cs`<br>`Prefabs/Core/Core_Audio`<br>`Art/UI/`, `Audio/`, `docs/STORY.md` |
 
 ---
@@ -210,7 +210,6 @@ The project was developed collaboratively with clear separation of ownership acr
 | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | **Movement** | Walk forward, left, backward, and right (direction is relative to the camera view). |
 | <kbd>Mouse</kbd> | **Look / Camera Orbit** | Rotate the third-person camera around the delivery character. |
 | <kbd>Left Shift</kbd> (Hold) | **Sprint / Run** | Accelerates movement speed from walking ($3\text{ m/s}$) to running ($6\text{ m/s}$). |
-| <kbd>Space</kbd> | **Jump** | Jump over curbs, barriers, or obstacles (includes coyote time and jump buffering). |
 | <kbd>E</kbd> | **Interact** | Contextual action button when inside a trigger zone:<br>• **At Shop:** Talk to Chef Lim & pick up order/pizza.<br>• **At House:** Deliver pizza to customer & collect payment. |
 | <kbd>Left Click</kbd> | **Menu Selection** | Click buttons across menus (Play, Start, Play Again, Quit). |
 

@@ -22,8 +22,9 @@ Walkers pick random points around where you placed them, pause now and then, and
 
 | Field (on `NPC Walker`) | Default | Meaning |
 |---|---|---|
-| Radius | 6 | How far (m) it may wander from where you put it |
-| Move Speed | 1.2 | Walk speed (m/s) |
+| Radius | 6 | How far (m) it may wander from where you put it. World metres: it is **not** multiplied by the scale |
+| Move Speed | 1.2 | Walk speed (m/s) for a scale-1 NPC. The real speed is this times the NPC's scale (see Scale below) |
+| Patrol Path | empty | Optional. An object whose children are waypoints. See Patrol path below |
 | Turn Speed | 200 | Turn speed (degrees/s) |
 | Pause Chance | 0.5 | Chance (0 to 1) of stopping when it reaches a point |
 | Pause Min Seconds / Pause Max Seconds | 1 / 4 | How long a pause lasts |
@@ -35,7 +36,24 @@ Checklist:
 - Place it **on the surface it should roam**. It only accepts ground up to about **1 m above** its start height. A rooftop or a high balcony is ignored.
 - Spawn at least **0.6 m away from walls**, or it may start stuck.
 - Keep its spot and `radius` **away from the shop and house zones**, so it does not stroll through the player's delivery spots.
-- Walkers route around the player. They do not push.
+- Walkers route around the player. They do not push. Walkers and the player block each other, so a walker may wait or step aside when you stand in its way.
+
+**Scale (Town 2 uses 0.3).** Movement is scaled by the NPC's `lossyScale.y`: walking speed, the distances it looks ahead, how close counts as "arrived", and the step height it can climb all shrink with the NPC, so a 0.3-scale walker walks at 0.3 x Move Speed. At scale 1 nothing changes. **Radius** is the exception: it is in world metres, so set it for the area you want, not for the NPC's size.
+
+**Patrol path (optional).** Instead of wandering, a walker can follow a fixed route.
+
+1. Make an empty object (for example `Path_Walker_1`) and add child objects as waypoints. Only their order in the Hierarchy matters.
+2. Drag the empty parent into **Patrol Path** on the walker.
+3. Press Play.
+
+Rules:
+- Needs **at least 2 child waypoints**. With fewer it logs a warning and wanders as before.
+- The walker visits the waypoints **in order and loops** (last goes back to the first). For a there-and-back walk, **list the points back again** (A, B, C, B).
+- Waypoint positions are **read once at Start**. Moving a waypoint during Play does nothing.
+- There is **no leash**: a patrolling walker may go as far as the path goes, and Radius is ignored.
+- Put waypoints on the walkable ground (sidewalk, crosswalk). At 0.3 scale keep each waypoint and the straight line between waypoints **at least 0.18 m from walls**, or the walker will count it as blocked.
+- Select the walker to see the **gizmos**: yellow line and spheres along the path (the first waypoint has the bigger sphere).
+- If a leg is blocked (a wall, the player, or another walker) the walker steps aside and retries. After **3 blocked attempts on the same leg** it gives up, goes back to its last waypoint and logs `[NPC] <name> patrol leg blocked (waypoint N); going back to waypoint M.` A blocked leg that keeps repeating means a waypoint is too close to a wall.
 
 ### Customer
 
@@ -50,6 +68,7 @@ A customer waits near a house. When the player delivers the pizza there, it take
 
 Checklist:
 - Put it **on the ground**. Customers have **no gravity**, so they stay exactly at the height you place them.
+- **Town 2:** customers stand on the **sidewalk**, at its top (y about 0.52), about **0.8 m from the house's Drop Spot**, facing the street. The delivery check only measures pizza-to-Drop-Spot distance, so keep them on the open side of the Drop Spot (not against a pole or the house wall).
 - Place it **within about 8 m of the house's Drop Spot** and rotate it to face the door or the street. It turns to the player when it takes the pizza.
 - Auto-find only sees **active** House zones. If the zone is inactive, or the house is further than 8 m, or two houses are close together, **drag `Zone_House_<n>` into Zone Override**.
 - The zone's Pizza field must hold the **shared pizza** (the same one the shop picks up). In Town 2 the level setup tool (`Tools/PIZZAER/Setup Town 2 Level`) creates `Zone_House_1..5` and the shop zone and assigns the pizza; Town already has it set in the scene. Only hand-made sandboxes need it set by hand.
@@ -94,6 +113,8 @@ Look for the text in the Console.
 | `found no active House zone within 8 m` | No active House zone near it | Move it closer, activate the zone, or set Zone Override |
 | `zone <name> has no Pizza set, so the delivery can't be detected` | The zone has an empty Pizza field | Assign the shared pizza to the zone |
 | `has no Animator in its children; it takes the pizza without waving` | A Customer has no Animator under it | Use an untouched prefab |
+| `patrol path '<name>' needs at least 2 child waypoints` | The Patrol Path object has 0 or 1 children | Add waypoints, or clear the field to wander |
+| `patrol leg blocked` | A walker was blocked 3 times on one leg and went back to its last waypoint | Move the waypoint away from walls (at least 0.18 m at 0.3 scale) or off the player's usual spot |
 | `NPCHoldPose is missing a hold point or arm bone; no hold pose` | The prefab's arm references are broken | Ask Viset to run `Pizzaer/Build NPC Prefabs` |
 
 Other symptoms:
