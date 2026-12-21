@@ -22,6 +22,12 @@ public class NPCHoldPose : MonoBehaviour
     [SerializeField] private Vector3 upperArmRightOffset = new Vector3(-41f, -24f, -9f);
     [SerializeField] private Vector3 lowerArmRightOffset = new Vector3(0f, 0f, -15f);
 
+    // The customers' Idle pose has the arms hanging down, so adding offsets on top of it works for them. The
+    // player's controller plays other poses (e.g. Idle_Gun_Pointing raises the right arm, Walk swings both),
+    // so there the offsets above are used as the bone's whole local rotation and the animation is faded out.
+    [Tooltip("Off: offsets are added on top of the animated pose (customers). On: offsets are the target local rotations the arms blend to, whatever is animated (player).")]
+    [SerializeField] private bool offsetsAreAbsolute;
+
     [Tooltip("How fast the pose fades in and out, in weight per second.")]
     [SerializeField] private float blendSpeed = 5f;
 
@@ -73,9 +79,12 @@ public class NPCHoldPose : MonoBehaviour
         Blend(lowerArmRight, lowerArmRightOffset, rightWeight);
     }
 
-    static void Blend(Transform bone, Vector3 offsetEuler, float weight)
+    void Blend(Transform bone, Vector3 offsetEuler, float weight)
     {
-        bone.localRotation *= Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(offsetEuler), weight);
+        Quaternion offset = Quaternion.Euler(offsetEuler);
+        bone.localRotation = offsetsAreAbsolute
+            ? Quaternion.Slerp(bone.localRotation, offset, weight)
+            : bone.localRotation * Quaternion.Slerp(Quaternion.identity, offset, weight);
     }
 
     bool HasAllBones() =>
