@@ -6080,15 +6080,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: e90f6d57cb4b063119a1ec64bd808368, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.5
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e90f6d57cb4b063119a1ec64bd808368, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.5
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e90f6d57cb4b063119a1ec64bd808368, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.5
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e90f6d57cb4b063119a1ec64bd808368, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6172,6 +6172,7 @@ MonoBehaviour:
   spinSpeed: 90
   bobAmount: 0.3
   bobSpeed: 2
+  heightInPlayerHeights: 2.2
 --- !u!1 &421218136
 GameObject:
   m_ObjectHideFlags: 0
