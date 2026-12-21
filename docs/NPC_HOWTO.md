@@ -4,7 +4,7 @@ Five ready-made NPCs live in `Assets/_Pizzaer/Prefabs/Gameplay/`:
 `NPC_Beach`, `NPC_Casual_2`, `NPC_Punk`, `NPC_Suit`, `NPC_Worker`.
 They only differ in outfit. Each one can be a **Walker** (strolls around) or a **Customer** (stands at a house and takes the pizza).
 
-The NPC prefabs belong to Viset (see [WORK_RULES.md](WORK_RULES.md) 1.5). Ask him if you need a change in the prefab itself.
+The NPC prefabs belong to Viset (see [WORK_RULES.md](WORK_RULES.md) 1.5). Ask Viset if you need a change in the prefab itself.
 
 ## How to hook up
 
