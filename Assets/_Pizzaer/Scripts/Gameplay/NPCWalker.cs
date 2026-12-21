@@ -55,7 +55,8 @@ public class NPCWalker : MonoBehaviour
     static readonly int WalkSpeedMulParam = Animator.StringToHash("WalkSpeedMul");
 
     readonly RaycastHit[] hitBuffer = new RaycastHit[8];
-    readonly NPCStuckDetector stuckDetector = new NPCStuckDetector(1f, 0.3f);
+    // Built in Awake because its progress threshold depends on the transform scale (read once there).
+    NPCStuckDetector stuckDetector;
 
     CharacterController controller;
     Animator animator;
@@ -66,6 +67,9 @@ public class NPCWalker : MonoBehaviour
     float pauseTimer;
     float currentSpeed;
     float verticalVelocity;
+    // Transform scale (lossyScale.y). moveSpeed and the metre constants above are for a scale-1 NPC,
+    // so everything that measures or covers ground is multiplied by this. Refreshed every Update.
+    float scale = 1f;
     int failures;
     bool headingHome;
     bool warnedNoAnimator;
@@ -88,6 +92,14 @@ public class NPCWalker : MonoBehaviour
         Seed = useFixedSeed ? fixedSeed : GetInstanceID() ^ System.Environment.TickCount;
         rng = new System.Random(Seed);
         radius = Mathf.Max(radius, 0.5f);
+
+        scale = Mathf.Max(transform.lossyScale.y, 0.0001f);
+        // Progress needed per second to not count as stuck is 0.3 m for a scale-1 NPC. Read once here:
+        // if the scale changes at runtime the threshold is not updated (the other values are).
+        stuckDetector = new NPCStuckDetector(1f, 0.3f * scale);
+        // Unity does not scale CharacterController.stepOffset (a world value), so a 0.3 m step would let a
+        // 0.3-scale NPC climb things as tall as itself. Cap it to the scaled value; no change at scale >= 1.
+        controller.stepOffset = Mathf.Min(controller.stepOffset, 0.3f * scale);
 
         // The Customer role is handled by its own component, so a Customer NPC does nothing here.
         if (GetComponent<NPC>().Role != NPCRole.Walker) enabled = false;
@@ -127,6 +139,8 @@ public class NPCWalker : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
 
+        scale = Mathf.Max(transform.lossyScale.y, 0.0001f);
+
         if (transform.position.y < home.y - FallResetDepth)
         {
             ResetToHome();
@@ -162,7 +176,7 @@ public class NPCWalker : MonoBehaviour
 
         Vector3 toTarget = target - transform.position;
         toTarget.y = 0f;
-        if (toTarget.magnitude <= ArriveDistance)
+        if (toTarget.magnitude <= ArriveDistance * scale)
         {
             OnArrived();
             return 0f;
@@ -198,7 +212,7 @@ public class NPCWalker : MonoBehaviour
     {
         for (int i = 0; i < TargetGroundTries; i++)
         {
-            Vector3 candidate = NPCLogic.PickWanderTarget(home, radius, transform.position, MinTargetDistance, rng);
+            Vector3 candidate = NPCLogic.PickWanderTarget(home, radius, transform.position, MinTargetDistance * scale, rng);
             if (HasGroundAt(candidate))
             {
                 target = candidate;
@@ -227,7 +241,7 @@ public class NPCWalker : MonoBehaviour
         {
             // Blocked on the way home: backing off straight away just leads back to the same obstacle, so go around it.
             float cone = headingHome || i >= NarrowRecoveryTries ? WideRecoveryCone : NPCLogic.DefaultRecoveryCone;
-            Vector3 candidate = NPCLogic.PickRecoveryTarget(home, radius, transform.position, blockedDirection, MinTargetDistance, cone, rng);
+            Vector3 candidate = NPCLogic.PickRecoveryTarget(home, radius, transform.position, blockedDirection, MinTargetDistance * scale, cone, rng);
             Vector3 toCandidate = candidate - transform.position;
             toCandidate.y = 0f;
             if (HasGroundAt(candidate) && !IsDirectionBlocked(toCandidate.normalized))
@@ -244,10 +258,12 @@ public class NPCWalker : MonoBehaviour
 
     bool IsDirectionBlocked(Vector3 forward)
     {
-        if (!HasGroundAt(transform.position + forward * EdgeLookAhead, MaxDrop)) return true;
+        if (!HasGroundAt(transform.position + forward * (EdgeLookAhead * scale), MaxDrop)) return true;
 
-        Vector3 origin = transform.position + Vector3.up * (controller.stepOffset + ProbeRadius + 0.05f);
-        int count = Physics.SphereCastNonAlloc(origin, ProbeRadius, forward, hitBuffer, ProbeDistance,
+        // stepOffset is a world value (capped to the scale in Awake), so it is not scaled again here; the
+        // sphere sits just above it so ground and steps the NPC can climb don't count as walls.
+        Vector3 origin = transform.position + Vector3.up * (controller.stepOffset + (ProbeRadius + 0.05f) * scale);
+        int count = Physics.SphereCastNonAlloc(origin, ProbeRadius * scale, forward, hitBuffer, ProbeDistance * scale,
             ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < count; i++)
         {
@@ -274,7 +290,8 @@ public class NPCWalker : MonoBehaviour
         if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
         else verticalVelocity += Physics.gravity.y * dt;
 
-        Vector3 motion = transform.forward * currentSpeed + Vector3.up * verticalVelocity;
+        // Only the walking part is scaled (currentSpeed stays nominal for the Animator); gravity is not.
+        Vector3 motion = transform.forward * (currentSpeed * scale) + Vector3.up * verticalVelocity;
         controller.Move(motion * dt);
     }
 
