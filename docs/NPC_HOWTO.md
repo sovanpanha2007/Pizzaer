@@ -28,6 +28,7 @@ Walkers pick random points around where you placed them, pause now and then, and
 | Pause Chance | 0.5 | Chance (0 to 1) of stopping when it reaches a point |
 | Pause Min Seconds / Pause Max Seconds | 1 / 4 | How long a pause lasts |
 | Walk Clip Natural Speed | 1.32 | Speed the walk animation was made for. Leave it alone unless the feet slide |
+| Use Fixed Seed / Fixed Seed | off / 0 | Advanced. Tick to make the walk repeat exactly (for tracking down a bug). Leave off normally |
 
 Checklist:
 - The ground must have a **collider** (road, terrain, floor). With no collider under it, it falls through and keeps being put back (see the warning in Troubleshooting). A Walker needs nothing else in the scene.
