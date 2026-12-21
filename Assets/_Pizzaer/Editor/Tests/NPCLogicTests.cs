@@ -91,6 +91,96 @@ public class NPCLogicTests
         Assert.AreEqual(1f, NPCLogic.AnimSpeedMultiplier(1.2f, 0f), Eps);
         Assert.AreEqual(1f, NPCLogic.AnimSpeedMultiplier(1.2f, -3f), Eps);
     }
+
+    // ---- ShouldTakePizza ----
+
+    // A pizza lying free (not held, no parent) next to the drop spot, nobody holding it yet.
+    static bool Take(bool exists = true, bool held = false, bool hasParent = false, float dist = 0.2f, float max = 1f, bool already = false)
+        => NPCLogic.ShouldTakePizza(exists, held, hasParent, dist, max, already);
+
+    [Test]
+    public void ShouldTakePizza_FreePizzaAtDropSpot_Takes()
+    {
+        Assert.IsTrue(Take());
+    }
+
+    [Test]
+    public void ShouldTakePizza_NoPizzaInScene_DoesNothing()
+    {
+        Assert.IsFalse(Take(exists: false));
+    }
+
+    [Test]
+    public void ShouldTakePizza_WrongHouse_PlayerStillHolds_DoesNothing()
+    {
+        // The zone refused the drop, so the pizza is still on the player's hold point.
+        Assert.IsFalse(Take(held: true, hasParent: true, dist: 12f));
+        Assert.IsFalse(Take(held: true, hasParent: true, dist: 0f));
+    }
+
+    [Test]
+    public void ShouldTakePizza_NoPizzaCarried_PizzaFarFromDropSpot_DoesNothing()
+    {
+        // E pressed without carrying: the pizza lies back at the shop or elsewhere.
+        Assert.IsFalse(Take(dist: 15f));
+    }
+
+    [Test]
+    public void ShouldTakePizza_AnotherCustomerHoldsIt_DoesNothing()
+    {
+        Assert.IsFalse(Take(hasParent: true));
+    }
+
+    [Test]
+    public void ShouldTakePizza_AlreadyHoldingIt_DoesNotTakeTwice()
+    {
+        Assert.IsFalse(Take(hasParent: true, already: true));
+        Assert.IsFalse(Take(already: true));
+    }
+
+    [Test]
+    public void ShouldTakePizza_DistanceLimitIsInclusive()
+    {
+        Assert.IsTrue(Take(dist: 1f, max: 1f));
+        Assert.IsFalse(Take(dist: 1.01f, max: 1f));
+    }
+
+    // ---- FindNearestIndex ----
+
+    [Test]
+    public void FindNearestIndex_PicksTheClosestCandidate()
+    {
+        var candidates = new[] { new Vector3(10f, 0f, 0f), new Vector3(3f, 0f, 0f), new Vector3(-6f, 0f, 0f) };
+        Assert.AreEqual(1, NPCLogic.FindNearestIndex(Vector3.zero, candidates, 8f));
+    }
+
+    [Test]
+    public void FindNearestIndex_NoCandidates_ReturnsMinusOne()
+    {
+        Assert.AreEqual(-1, NPCLogic.FindNearestIndex(Vector3.zero, new Vector3[0], 8f));
+    }
+
+    [Test]
+    public void FindNearestIndex_AllBeyondMaxDistance_ReturnsMinusOne()
+    {
+        var candidates = new[] { new Vector3(9f, 0f, 0f), new Vector3(0f, 0f, -20f) };
+        Assert.AreEqual(-1, NPCLogic.FindNearestIndex(Vector3.zero, candidates, 8f));
+    }
+
+    [Test]
+    public void FindNearestIndex_ExactlyAtMaxDistance_Counts()
+    {
+        var candidates = new[] { new Vector3(0f, 0f, 8f) };
+        Assert.AreEqual(0, NPCLogic.FindNearestIndex(Vector3.zero, candidates, 8f));
+    }
+
+    [Test]
+    public void FindNearestIndex_IgnoresHeightDifference()
+    {
+        // A house on a raised floor is still "next to" a customer standing on the street.
+        var candidates = new[] { new Vector3(2f, 5f, 0f), new Vector3(4f, 0f, 0f) };
+        Assert.AreEqual(0, NPCLogic.FindNearestIndex(Vector3.zero, candidates, 8f));
+    }
 }
 
 public class NPCStuckDetectorTests

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Pure NPC maths with no scene access, so EditMode tests can cover it (decision D-006).
@@ -59,6 +60,37 @@ public static class NPCLogic
     {
         if (clipSpeed <= 0.0001f) return 1f;
         return speed / clipSpeed;
+    }
+
+    /// <summary>
+    /// Whether a customer should take the pizza after its house zone was interacted with.
+    /// The zone drops the pizza (unparents it at the drop spot) only when the player carried it to the
+    /// right house, so a free pizza next to the drop spot is the proof of a correct delivery.
+    /// A pizza still held, parented to another customer, lying far away, or already in these hands is ignored.
+    /// </summary>
+    public static bool ShouldTakePizza(bool pizzaExists, bool isHeld, bool hasParent, float distanceToDrop, float maxDistance, bool alreadyHolding)
+    {
+        if (!pizzaExists || alreadyHolding) return false;
+        if (isHeld || hasParent) return false;
+        return distanceToDrop <= maxDistance;
+    }
+
+    /// <summary>
+    /// Index of the candidate closest to <paramref name="self"/> (ignoring height) within
+    /// <paramref name="maxDistance"/>, or -1 when there is none. The first of equally close candidates wins.
+    /// </summary>
+    public static int FindNearestIndex(Vector3 self, IReadOnlyList<Vector3> candidates, float maxDistance)
+    {
+        int best = -1;
+        float bestDistance = float.MaxValue;
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            float d = Horizontal(self, candidates[i]);
+            if (d > maxDistance || d >= bestDistance) continue;
+            best = i;
+            bestDistance = d;
+        }
+        return best;
     }
 
     static float Horizontal(Vector3 a, Vector3 b)
