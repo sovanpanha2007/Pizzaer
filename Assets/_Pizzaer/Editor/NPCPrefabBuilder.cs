@@ -25,6 +25,9 @@ public static class NPCPrefabBuilder
 
     const float Rounding = 1000f;
 
+    // Bones NPCHoldPose bends, plus the wrists used to place the pizza between the hands.
+    static readonly string[] HoldBones = { "UpperArm.L", "LowerArm.L", "UpperArm.R", "LowerArm.R", "Wrist.L", "Wrist.R" };
+
     [MenuItem("Pizzaer/Build NPC Prefabs")]
     public static void Build()
     {
@@ -61,6 +64,20 @@ public static class NPCPrefabBuilder
         }
         if (!ok) return false;
 
+        foreach (string outfit in Outfits)
+        {
+            Transform model = AssetDatabase.LoadAssetAtPath<GameObject>(FbxPath(outfit)).transform;
+            foreach (string bone in HoldBones)
+            {
+                if (FindDeep(model, bone) != null) continue;
+                Debug.LogError($"[NPC] Bone '{bone}' not found in {FbxPath(outfit)}. Nothing was built.");
+                ok = false;
+            }
+        }
+        if (!ok) return false;
+
+        // Clips are only checked in the first outfit: the shared controller takes all its clips from that FBX
+        // (see BuildController), and the other outfits are only used for their meshes and the bones above.
         string first = FbxPath(Outfits[0]);
         foreach (string clip in new[] { IdleClip, WalkClip, WaveClip })
         {
@@ -222,12 +239,21 @@ public static class NPCPrefabBuilder
             animator.applyRootMotion = false;
 
             root.AddComponent<NPC>();
-            // The role switch lives on NPC; the walker turns itself off when the role is not Walker.
+            // The role switch lives on NPC; each behaviour turns itself off when the role is not its own.
             root.AddComponent<NPCWalker>();
+            var customer = root.AddComponent<NPCCustomer>();
+            var pose = root.AddComponent<NPCHoldPose>();
 
             var hold = new GameObject("PizzaHoldPoint");
             hold.transform.SetParent(root.transform, false);
-            hold.transform.localPosition = new Vector3(0f, Round(height * 0.6f), 0.45f);
+            hold.transform.localPosition = model.transform.localPosition + HoldPointInModel(fbx);
+
+            SetReference(customer, "holdPoint", hold.transform);
+            SetReference(pose, "holdPoint", hold.transform);
+            SetReference(pose, "upperArmLeft", FindDeep(model.transform, "UpperArm.L"));
+            SetReference(pose, "lowerArmLeft", FindDeep(model.transform, "LowerArm.L"));
+            SetReference(pose, "upperArmRight", FindDeep(model.transform, "UpperArm.R"));
+            SetReference(pose, "lowerArmRight", FindDeep(model.transform, "LowerArm.R"));
 
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             Debug.Log($"[NPC] Built {prefabPath} height={height}");
@@ -236,6 +262,44 @@ public static class NPCPrefabBuilder
         {
             Object.DestroyImmediate(root);
         }
+    }
+
+    // Where the hands meet while holding the pizza, in the model's own space: the idle pose with the hold
+    // pose on top, measured on a throw-away copy so the prefab's bones stay untouched.
+    static Vector3 HoldPointInModel(GameObject fbx)
+    {
+        var copy = (GameObject)PrefabUtility.InstantiatePrefab(fbx);
+        try
+        {
+            AnimationClip idle = LoadClip(FbxPath(Outfits[0]), IdleClip);
+            idle.SampleAnimation(copy, 0f);
+
+            var pose = copy.AddComponent<NPCHoldPose>();
+            SetReference(pose, "upperArmLeft", FindDeep(copy.transform, "UpperArm.L"));
+            SetReference(pose, "lowerArmLeft", FindDeep(copy.transform, "LowerArm.L"));
+            SetReference(pose, "upperArmRight", FindDeep(copy.transform, "UpperArm.R"));
+            SetReference(pose, "lowerArmRight", FindDeep(copy.transform, "LowerArm.R"));
+            pose.Apply(1f, 1f);
+
+            Vector3 left = copy.transform.InverseTransformPoint(FindDeep(copy.transform, "Wrist.L").position);
+            Vector3 right = copy.transform.InverseTransformPoint(FindDeep(copy.transform, "Wrist.R").position);
+            Vector3 middle = (left + right) * 0.5f;
+            return new Vector3(Round(middle.x), Round(middle.y), Round(middle.z));
+        }
+        finally
+        {
+            Object.DestroyImmediate(copy);
+        }
+    }
+
+    static Transform FindDeep(Transform root, string boneName) =>
+        root.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == boneName);
+
+    static void SetReference(Component target, string field, Object value)
+    {
+        var so = new SerializedObject(target);
+        so.FindProperty(field).objectReferenceValue = value;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     static Bounds RendererBounds(GameObject go)
