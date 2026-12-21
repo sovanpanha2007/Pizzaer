@@ -6,6 +6,7 @@ public class PizzaPickUp : MonoBehaviour
     Collider col;
     Rigidbody rb;
     Transform holdPoint;
+    Vector3 baseScale;   // the pizza's own size, restored on every pick up / hand over / drop
 
     // True while the pizza is attached to the player's hold point.
     public bool IsHeld { get { return holdPoint != null && transform.parent == holdPoint; } }
@@ -14,6 +15,9 @@ public class PizzaPickUp : MonoBehaviour
     {
         col = GetComponent<Collider>();
         rb = GetComponent<Rigidbody>();
+        // The pizza starts at the scene root, so its local scale is its real size. Parents (e.g. a 0.3-scale
+        // player) change the scale it ends up with, so we put it back each time instead of letting it shrink.
+        baseScale = transform.localScale;
     }
 
     // Attach to the player's hold point (empty child of the player).
@@ -23,6 +27,7 @@ public class PizzaPickUp : MonoBehaviour
         if (rb != null) rb.isKinematic = true;
         if (col != null) col.enabled = false;
         transform.SetParent(holdPoint, false);
+        transform.localScale = baseScale;
         transform.localPosition = Vector3.zero;
         transform.localRotation = Quaternion.identity;
     }
@@ -44,6 +49,7 @@ public class PizzaPickUp : MonoBehaviour
         if (rb != null) rb.isKinematic = true;
         if (col != null) col.enabled = false;
         transform.SetParent(target, false);
+        transform.localScale = baseScale;
         transform.localPosition = Vector3.zero;
         transform.localRotation = Quaternion.identity;
     }
@@ -52,6 +58,7 @@ public class PizzaPickUp : MonoBehaviour
     public void Drop(Vector3 position)
     {
         transform.SetParent(null);
+        transform.localScale = baseScale;
         transform.position = position;
         if (rb != null) rb.isKinematic = false;
         if (col != null) col.enabled = true;
