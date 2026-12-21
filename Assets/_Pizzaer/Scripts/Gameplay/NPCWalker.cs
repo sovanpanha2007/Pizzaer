@@ -3,6 +3,9 @@ using UnityEngine;
 
 // Walker behaviour of the NPC_* prefabs: strolls to random points around where it was placed,
 // pauses now and then, and avoids obstacles and edges with raycasts (decision D-004, no NavMesh).
+// With a Patrol Path set (2+ waypoints) it walks the waypoints in order and loops instead of wandering, with no
+// home leash; when blocked it steps aside to a recovery point, and after repeated blocks gives up the leg and
+// goes back to the last waypoint reached.
 // Only active when NPC.Role is Walker; the Customer role has its own component.
 [RequireComponent(typeof(NPC))]
 [RequireComponent(typeof(CharacterController))]
@@ -46,6 +49,8 @@ public class NPCWalker : MonoBehaviour
     const float LeashMultiplier = 1.5f;
     const float FallResetDepth = 5f;
     const float AlignedAngle = 35f;
+    // Blocks in a row before giving up: roaming heads home; patrolling goes back to the last waypoint reached.
+    // Kept across recovery-point arrivals; reset only on a real target / waypoint arrival.
     const int MaxFailuresBeforeHome = 3;
     const int TargetGroundTries = 8;
     // Recovery targets: the first tries stay roughly behind the NPC; the later ones may go sideways,
@@ -165,7 +170,11 @@ public class NPCWalker : MonoBehaviour
     void BeginRoaming()
     {
         target = home;
-        if (patrolling) patrolIndex = NPCLogic.FindNearestIndex(transform.position, waypoints, float.PositiveInfinity);
+        if (patrolling)
+        {
+            patrolIndex = NPCLogic.FindNearestIndex(transform.position, waypoints, float.PositiveInfinity);
+            target = waypoints[patrolIndex];
+        }
         // Random first pause so several walkers placed together don't move in step.
         pauseTimer = (float)rng.NextDouble() * pauseMaxSeconds;
     }
@@ -235,7 +244,6 @@ public class NPCWalker : MonoBehaviour
 
     void OnArrived()
     {
-        failures = 0;
         headingHome = false;
         stuckDetector.Reset();
         if (patrolling)
@@ -243,6 +251,7 @@ public class NPCWalker : MonoBehaviour
             OnArrivedPatrol();
             return;
         }
+        failures = 0;
         if (rng.NextDouble() < pauseChance)
             pauseTimer = Mathf.Lerp(pauseMinSeconds, pauseMaxSeconds, (float)rng.NextDouble());
         else
@@ -258,6 +267,7 @@ public class NPCWalker : MonoBehaviour
             target = waypoints[patrolIndex];
             return;
         }
+        failures = 0;
         lastReachedIndex = patrolIndex;
         patrolIndex = (patrolIndex + 1) % waypoints.Count;
         if (rng.NextDouble() < pauseChance)
@@ -275,30 +285,44 @@ public class NPCWalker : MonoBehaviour
         if (failures >= MaxFailuresBeforeHome)
         {
             // Give up on this leg: go back to the last waypoint reached (or the one aimed at if none yet).
+            int blockedIndex = patrolIndex;
             failures = 0;
             recovering = false;
             if (lastReachedIndex >= 0) patrolIndex = lastReachedIndex;
+            Debug.LogWarning($"[NPC] {name} patrol leg blocked (waypoint {blockedIndex}); going back to waypoint {patrolIndex}.", this);
             target = waypoints[patrolIndex];
             return;
         }
 
         float minDistance = MinTargetDistance * scale;
-        float recoveryRadius = PatrolRecoveryRadiusFactor * minDistance;
+        if (TryPickRecoveryTarget(transform.position, PatrolRecoveryRadiusFactor * minDistance, minDistance, blockedDirection, false, out Vector3 recovery))
+        {
+            target = recovery;
+            recovering = true;
+            return;
+        }
+        recovering = false;
+        target = waypoints[patrolIndex];
+    }
+
+    // Tries up to TargetGroundTries recovery points around centre that have ground and a clear first step.
+    // The first tries use the narrow cone (unless alwaysWide); the later ones the wide cone.
+    bool TryPickRecoveryTarget(Vector3 centre, float pickRadius, float minDistance, Vector3 blockedDirection, bool alwaysWide, out Vector3 picked)
+    {
         for (int i = 0; i < TargetGroundTries; i++)
         {
-            float cone = i >= NarrowRecoveryTries ? WideRecoveryCone : NPCLogic.DefaultRecoveryCone;
-            Vector3 candidate = NPCLogic.PickRecoveryTarget(transform.position, recoveryRadius, transform.position, blockedDirection, minDistance, cone, rng);
+            float cone = alwaysWide || i >= NarrowRecoveryTries ? WideRecoveryCone : NPCLogic.DefaultRecoveryCone;
+            Vector3 candidate = NPCLogic.PickRecoveryTarget(centre, pickRadius, transform.position, blockedDirection, minDistance, cone, rng);
             Vector3 toCandidate = candidate - transform.position;
             toCandidate.y = 0f;
             if (HasGroundAt(candidate) && !IsDirectionBlocked(toCandidate.normalized))
             {
-                target = candidate;
-                recovering = true;
-                return;
+                picked = candidate;
+                return true;
             }
         }
-        recovering = false;
-        target = waypoints[patrolIndex];
+        picked = default;
+        return false;
     }
 
     void ChooseTarget()
@@ -341,18 +365,11 @@ public class NPCWalker : MonoBehaviour
         }
         if (headingHome && failures >= MaxFailuresBeforeHome) failures = 0;
 
-        for (int i = 0; i < TargetGroundTries; i++)
+        // Blocked on the way home: backing off straight away just leads back to the same obstacle, so go around it.
+        if (TryPickRecoveryTarget(home, radius, MinTargetDistance * scale, blockedDirection, headingHome, out Vector3 recovery))
         {
-            // Blocked on the way home: backing off straight away just leads back to the same obstacle, so go around it.
-            float cone = headingHome || i >= NarrowRecoveryTries ? WideRecoveryCone : NPCLogic.DefaultRecoveryCone;
-            Vector3 candidate = NPCLogic.PickRecoveryTarget(home, radius, transform.position, blockedDirection, MinTargetDistance * scale, cone, rng);
-            Vector3 toCandidate = candidate - transform.position;
-            toCandidate.y = 0f;
-            if (HasGroundAt(candidate) && !IsDirectionBlocked(toCandidate.normalized))
-            {
-                target = candidate;
-                return;
-            }
+            target = recovery;
+            return;
         }
         target = home;
         headingHome = true;
@@ -426,6 +443,7 @@ public class NPCWalker : MonoBehaviour
         failures = 0;
         headingHome = false;
         recovering = false;
+        lastReachedIndex = -1;
         stuckDetector.Reset();
         if (patrolling) patrolIndex = NPCLogic.FindNearestIndex(transform.position, waypoints, float.PositiveInfinity);
         ChooseTarget();
@@ -439,13 +457,13 @@ public class NPCWalker : MonoBehaviour
 
     void OnDrawGizmosSelected()
     {
-        Gizmos.color = Color.cyan;
-        Vector3 center = Application.isPlaying ? home : transform.position;
         if (patrolPath != null && patrolPath.childCount >= 2)
         {
             DrawPatrolGizmos();
             return;
         }
+        Gizmos.color = Color.cyan;
+        Vector3 center = Application.isPlaying ? home : transform.position;
         Gizmos.DrawWireSphere(center, radius);
     }
 
