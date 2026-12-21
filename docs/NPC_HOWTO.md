@@ -53,7 +53,7 @@ Rules:
 - There is **no leash**: a patrolling walker may go as far as the path goes, and Radius is ignored.
 - Put waypoints on the walkable ground (sidewalk, crosswalk). At 0.3 scale keep each waypoint and the straight line between waypoints **at least 0.18 m from walls**, or the walker will count it as blocked.
 - Select the walker to see the **gizmos**: yellow line and spheres along the path (the first waypoint has the bigger sphere).
-- If a leg is blocked (a wall, the player, or another walker) the walker steps aside and retries. After **3 blocked attempts on the same leg** it gives up, goes back to its last waypoint and logs `[NPC] <name> patrol leg blocked (waypoint N); going back to waypoint M.` A blocked leg that keeps repeating means a waypoint is too close to a wall.
+- If a leg is blocked (a wall, the player, or another walker) the walker steps aside and retries. After **3 blocked attempts on the same leg** it gives up, goes back to its last waypoint (or retries the current waypoint if none has been reached yet) and logs `[NPC] <name> patrol leg blocked (waypoint N); going back to waypoint M.` A blocked leg that keeps repeating means a waypoint is too close to a wall.
 
 ### Customer
 

@@ -132,7 +132,7 @@ All scripts are in `Assets/_Pizzaer/Scripts/`. File name = class name.
 | `MainMenu.cs` | UI | Viset | Canvas in `MainMenu` scene | Play / Start / Quit buttons, loads `Town`. |
 | `AudioManager.cs` | Audio | Viset | `Core_Audio` | Plays sound effects. Music plays by itself (AudioSource with Loop). |
 
-Player movement: Town 2's `Player_Casual` uses our `PlayerMovement.cs` (walk and run, no jump). Older player prefabs use the **Starter Assets** scripts (`ThirdPersonController`, `StarterAssetsInputs`).
+Player movement uses our `PlayerMovement.cs` in every scene (walk and run, no jump). Starter Assets is not in the project.
 
 ---
 

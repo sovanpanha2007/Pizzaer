@@ -209,7 +209,7 @@ The project was developed collaboratively with clear separation of ownership acr
 |:---:|:---|:---|
 | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | **Movement** | Walk forward, left, backward, and right (direction is relative to the camera view). |
 | <kbd>Mouse</kbd> | **Look / Camera Orbit** | Rotate the third-person camera around the delivery character. |
-| <kbd>Left Shift</kbd> (Hold) | **Sprint / Run** | Accelerates movement speed from walking ($3\text{ m/s}$) to running ($6\text{ m/s}$). |
+| <kbd>Left Shift</kbd> (Hold) | **Sprint / Run** | Accelerates movement speed from walking ($3\text{ m/s}$) to running ($6\text{ m/s}$). These speeds are for a player at scale 1; movement is scaled by player size (the Town 2 player is $0.3\times$). |
 | <kbd>E</kbd> | **Interact** | Contextual action button when inside a trigger zone:<br>• **At Shop:** Talk to Chef Lim & pick up order/pizza.<br>• **At House:** Deliver pizza to customer & collect payment. |
 | <kbd>Left Click</kbd> | **Menu Selection** | Click buttons across menus (Play, Start, Play Again, Quit). |
 
