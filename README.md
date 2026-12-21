@@ -151,6 +151,9 @@ All external assets are carefully attributed and comply with open licenses (**CC
 |:---|:---|:---|:---:|:---|
 | **Character** | **Food Worker** | J-Toastie ([Poly Pizza](https://poly.pizza/m/6cjgeTS8Pl)) | CC-BY 3.0 | `Assets/_Pizzaer/Models/Player/Food Worker by J-Toastie - 6cjgeTS8Pl/` |
 | **Character** | **Adventurer** | Quaternius | CC0 | `Assets/_Pizzaer/Models/Player/Adventurer by Quaternius - 5EGWBMpuXq/` |
+| **Character** | **Ultimate Modular Men Pack** (NPC outfits: Beach, Casual, Punk, Suit, Worker) | Quaternius via [Poly Pizza](https://poly.pizza/) | CC0 | `Assets/_Pizzaer/Models/Player/NPC/` |
+| **Vehicle** | **Vespa** (moto) | Jasmine Roberts via [Poly Pizza](https://poly.pizza/) | CC-BY | `Assets/_Pizzaer/Models/Player/Vespa.obj` |
+| **Vehicle** | **Bike** | Poly by Google via [Poly Pizza](https://poly.pizza/) | CC-BY | `Assets/_Pizzaer/Models/Player/Bike.obj` |
 | **Navigation** | **Map Marker 📍** | Chris Ross ([Poly Pizza](https://poly.pizza/m/6ij4nru_NPh)) | CC-BY 3.0 | `Assets/_Pizzaer/Models/Map Marker 📍 by Chris Ross - 6ij4nru_NPh/` |
 | **Environment** | **Kenney City Kit (Roads)** | [Kenney.nl](https://kenney.nl/assets/city-kit-roads) | CC0 | `Assets/_Pizzaer/Models/kenney_city-kit-roads/` |
 | **Environment** | **Kenney City Kit (Suburban)** | [Kenney.nl](https://kenney.nl/assets/city-kit-suburban) | CC0 | `Assets/_Pizzaer/Models/kenney_city-kit-suburban_20/` |
