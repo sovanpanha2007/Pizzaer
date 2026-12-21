@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Handles the player's movement in the Town scene:
+// Handles the player's movement (Town, Town 2, Sandbox_Viseth):
 //   - W A S D      walk (camera-relative)
 //   - Left Shift   run
 //
@@ -99,9 +99,16 @@ public class PlayerMovement : MonoBehaviour
         // Stick to the ground so the controller doesn't "float" on slopes.
         if (isGrounded && velocity.y < 0f) velocity.y = -2f;
 
+        // Scale-aware movement: walkSpeed/runSpeed are metres per second for a
+        // scale-1 character, so a smaller/larger player covers proportionally less/more
+        // ground. Only the horizontal displacement is scaled; gravity is not. The
+        // Animator below keeps the NOMINAL speed (its Idle/Walk/Run thresholds are
+        // tuned for 3 / 6). At scale 1 this is identical to the unscaled movement.
+        float scale = Mathf.Max(transform.lossyScale.y, 0.0001f);
+
         // Apply gravity, then move horizontally + vertically in a single call.
         velocity.y += gravity * Time.deltaTime;
-        Vector3 finalMove = (horizontalMove + new Vector3(0f, velocity.y, 0f)) * Time.deltaTime;
+        Vector3 finalMove = (horizontalMove * scale + new Vector3(0f, velocity.y, 0f)) * Time.deltaTime;
         controller.Move(finalMove);
 
         // ---- Animation ----
