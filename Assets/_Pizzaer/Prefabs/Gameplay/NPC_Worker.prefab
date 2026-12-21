@@ -126,6 +126,8 @@ MonoBehaviour:
   pauseMinSeconds: 1
   pauseMaxSeconds: 4
   walkClipNaturalSpeed: 1.32
+  useFixedSeed: 0
+  fixedSeed: 0
 --- !u!114 &6003608884937843449
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -164,6 +166,7 @@ MonoBehaviour:
   lowerArmLeftOffset: {x: 0, y: 0, z: 15}
   upperArmRightOffset: {x: -41, y: -24, z: -9}
   lowerArmRightOffset: {x: 0, y: 0, z: -15}
+  offsetsAreAbsolute: 0
   blendSpeed: 5
 --- !u!1001 &9136023336619051692
 PrefabInstance:
