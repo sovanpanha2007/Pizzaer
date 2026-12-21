@@ -60,6 +60,13 @@ public class NPCWalker : MonoBehaviour
     bool headingHome;
     bool warnedNoAnimator;
 
+    /// <summary>True while the NPC is standing still on purpose (a random pause), not trying to walk.</summary>
+    public bool IsPausing => pauseTimer > 0f;
+    public float Radius => radius;
+    public float MoveSpeed => moveSpeed;
+    /// <summary>Where the NPC was placed; it roams around this point.</summary>
+    public Vector3 Home => home;
+
     void Awake()
     {
         // The Customer role is handled by its own component, so a Customer NPC does nothing here.
