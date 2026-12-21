@@ -1,7 +1,8 @@
 using UnityEngine;
 
-// Arm pose for a customer holding the pizza: after the Animator has written the Idle pose, the arms are
-// pushed forward so the hands meet around the PizzaHoldPoint. The pizza is attached to the hold point by
+// Arm pose for a character holding the pizza (a Customer NPC, and also the player in Sandbox_Viseth):
+// after the Animator has written the Idle pose, the arms are pushed forward so the hands meet around
+// the PizzaHoldPoint. The pizza is attached to the hold point by
 // NPCCustomer; this only looks at whether something is parented there, so it switches off by itself
 // when the shop's pickup takes the pizza away again.
 // The left arm's weight fades to 0 while the Wave state plays.
@@ -16,7 +17,7 @@ public class NPCHoldPose : MonoBehaviour
 
     // Euler offsets applied on top of the animated local rotation. Values were solved so that with the
     // shared Quaternius rig the wrists end up in front of the body, about 0.27 m apart, at hip-to-chest height.
-    [Header("Offsets (degrees, added to the animated pose)")]
+    [Header("Offsets (degrees: added to the animated pose, or the target rotations when Offsets Are Absolute is on)")]
     [SerializeField] private Vector3 upperArmLeftOffset = new Vector3(-41f, 24f, 9f);
     [SerializeField] private Vector3 lowerArmLeftOffset = new Vector3(0f, 0f, 15f);
     [SerializeField] private Vector3 upperArmRightOffset = new Vector3(-41f, -24f, -9f);
@@ -70,7 +71,7 @@ public class NPCHoldPose : MonoBehaviour
         Apply(holdWeight * waveArmFactor, holdWeight);
     }
 
-    /// <summary>Adds the arm offsets on top of the current local rotations, scaled by the given weights (0-1).</summary>
+    /// <summary>Blends the arms towards the offsets (added to the current local rotations, or used as target rotations when Offsets Are Absolute is on), scaled by the given weights (0-1).</summary>
     public void Apply(float leftWeight, float rightWeight)
     {
         Blend(upperArmLeft, upperArmLeftOffset, leftWeight);
