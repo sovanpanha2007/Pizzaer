@@ -42,6 +42,7 @@ GameObject:
   - component: {fileID: 2431705270018609621}
   - component: {fileID: 8282246934329383609}
   - component: {fileID: 5051509575102945566}
+  - component: {fileID: 7284382922030043367}
   m_Layer: 0
   m_Name: NPC_Suit
   m_TagString: Untagged
@@ -104,6 +105,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NPC
   role: 0
+--- !u!114 &7284382922030043367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6742971581811431085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c68fe2ee3ab091b39b4b8bbafabbd9ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWalker
+  radius: 6
+  moveSpeed: 1.2
+  turnSpeed: 200
+  pauseChance: 0.5
+  pauseMinSeconds: 1
+  pauseMaxSeconds: 4
+  walkClipNaturalSpeed: 1.32
 --- !u!1001 &7064404200447189505
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 274511222111623122}
   - component: {fileID: 4623414438611543330}
   - component: {fileID: 7455972224039540929}
+  - component: {fileID: 7600662456982577117}
   m_Layer: 0
   m_Name: NPC_Beach
   m_TagString: Untagged
@@ -73,6 +74,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NPC
   role: 0
+--- !u!114 &7600662456982577117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 885132667106421426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c68fe2ee3ab091b39b4b8bbafabbd9ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWalker
+  radius: 6
+  moveSpeed: 1.2
+  turnSpeed: 200
+  pauseChance: 0.5
+  pauseMinSeconds: 1
+  pauseMaxSeconds: 4
+  walkClipNaturalSpeed: 1.32
 --- !u!1 &6819171432799921853
 GameObject:
   m_ObjectHideFlags: 0

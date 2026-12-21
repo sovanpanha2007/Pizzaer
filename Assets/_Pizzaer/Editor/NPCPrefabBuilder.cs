@@ -28,6 +28,8 @@ public static class NPCPrefabBuilder
     [MenuItem("Pizzaer/Build NPC Prefabs")]
     public static void Build()
     {
+        if (!InputsAreComplete()) return;
+
         foreach (string outfit in Outfits) SetLoopFlags(FbxPath(outfit));
         AssetDatabase.Refresh();
 
@@ -36,8 +38,43 @@ public static class NPCPrefabBuilder
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        LogWalkSpeedEstimate();
     }
+
+    // Stops before writing anything: a missing clip or model would otherwise produce a controller
+    // with empty motions and prefabs that look fine until someone presses Play.
+    static bool InputsAreComplete()
+    {
+        bool ok = true;
+        foreach (string outfit in Outfits)
+        {
+            var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(FbxPath(outfit));
+            if (fbx == null)
+            {
+                Debug.LogError($"[NPC] Model not found: {FbxPath(outfit)}. Nothing was built.");
+                ok = false;
+            }
+            else if (fbx.GetComponentInChildren<Renderer>() == null)
+            {
+                Debug.LogError($"[NPC] Model has no renderers: {FbxPath(outfit)}. Nothing was built.");
+                ok = false;
+            }
+        }
+        if (!ok) return false;
+
+        string first = FbxPath(Outfits[0]);
+        foreach (string clip in new[] { IdleClip, WalkClip, WaveClip })
+        {
+            if (!HasClip(first, clip))
+            {
+                Debug.LogError($"[NPC] Clip '{clip}' not found in {first}. Nothing was built.");
+                ok = false;
+            }
+        }
+        return ok;
+    }
+
+    static bool HasClip(string fbxPath, string clipName) =>
+        AssetDatabase.LoadAllAssetsAtPath(fbxPath).OfType<AnimationClip>().Any(c => c.name == clipName);
 
     static string FbxPath(string outfit) => $"{ModelFolder}/{outfit}.fbx";
 
@@ -185,6 +222,8 @@ public static class NPCPrefabBuilder
             animator.applyRootMotion = false;
 
             root.AddComponent<NPC>();
+            // The role switch lives on NPC; the walker turns itself off when the role is not Walker.
+            root.AddComponent<NPCWalker>();
 
             var hold = new GameObject("PizzaHoldPoint");
             hold.transform.SetParent(root.transform, false);
@@ -209,10 +248,12 @@ public static class NPCPrefabBuilder
 
     static float Round(float v) => Mathf.Round(v * Rounding) / Rounding;
 
+    // Dev aid, not part of the build: prints a rough natural walk speed for tuning NPCWalker.walkClipNaturalSpeed.
     // Estimate only: the rig has no root motion, so we sample how far a foot travels
     // relative to the body during one Walk cycle. The stance foot slides back at walking
     // speed for roughly half the cycle, so speed ~ stride range / (cycle length / 2).
-    static void LogWalkSpeedEstimate()
+    [MenuItem("Pizzaer/Log NPC Walk Speed Estimate")]
+    public static void LogWalkSpeedEstimate()
     {
         var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(FbxPath(Outfits[0]));
         AnimationClip walk = LoadClip(FbxPath(Outfits[0]), WalkClip);

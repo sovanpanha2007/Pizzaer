@@ -42,6 +42,7 @@ GameObject:
   - component: {fileID: 2004717983407859635}
   - component: {fileID: 6142554317077895161}
   - component: {fileID: 6350969258701138220}
+  - component: {fileID: 2885463189128560415}
   m_Layer: 0
   m_Name: NPC_Worker
   m_TagString: Untagged
@@ -104,6 +105,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NPC
   role: 0
+--- !u!114 &2885463189128560415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7839151602098637029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c68fe2ee3ab091b39b4b8bbafabbd9ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCWalker
+  radius: 6
+  moveSpeed: 1.2
+  turnSpeed: 200
+  pauseChance: 0.5
+  pauseMinSeconds: 1
+  pauseMaxSeconds: 4
+  walkClipNaturalSpeed: 1.32
 --- !u!1001 &9136023336619051692
 PrefabInstance:
   m_ObjectHideFlags: 0
