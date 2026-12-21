@@ -18,6 +18,9 @@ public class NPCWalkerSandboxTests
     const float FrameSeconds = 1f / 30f;
     const float MaxStuckSeconds = 3f;
     const float SpeedTolerance = 1.5f;
+    // A seed that once pinned NPC_Beach between Box_B and the house 2 customer for 5 s (see the test below).
+    const int PinnedSeed = -8422791;
+    const float PinnedRunSeconds = 40f;
 
     class Tracker
     {
@@ -107,6 +110,62 @@ public class NPCWalkerSandboxTests
             Assert.Greater(t.Travelled, 20f, $"{t.Name} (seed {t.Seed}) barely moved in two minutes");
             Assert.GreaterOrEqual(t.PauseStarts, 1, $"{t.Name} (seed {t.Seed}) never paused after it started walking");
         }
+        CollectionAssert.IsEmpty(NPCPlayTestSupport.Problems, "Errors or warnings were logged during the run");
+    }
+
+    // Regression for a walker pinned between Box_B and a standing customer: it used to flip between the two
+    // blocked directions for 5 s. The seed is set after play mode starts (Awake already picked a random one),
+    // with the walker put back on its start point first, so the walk is the one that was seen.
+    [UnityTest]
+    public IEnumerator Walker_PinnedBetweenBoxAndCustomer_StepsOut_WithinLimit()
+    {
+        if (!System.IO.File.Exists(ScenePath)) Assert.Fail($"Scene not found: {ScenePath}");
+        EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+
+        Tracker beach = null;
+        bool completed = false;
+        NPCPlayTestSupport.Begin();
+        try
+        {
+            yield return new EnterPlayMode(false);
+            Time.captureFramerate = Mathf.RoundToInt(1f / FrameSeconds);
+
+            NPCWalker walker = null;
+            foreach (NPCWalker w in Object.FindObjectsByType<NPCWalker>(FindObjectsSortMode.None))
+                if (w.enabled && w.name == "NPC_Beach") walker = w;
+            Assert.IsNotNull(walker, "NPC_Beach not found in Sandbox_Viseth");
+
+            yield return null;
+            yield return null;
+            var controller = walker.GetComponent<CharacterController>();
+            controller.enabled = false;
+            walker.transform.position = walker.Home;
+            controller.enabled = true;
+            walker.Reseed(PinnedSeed);
+            yield return null;
+
+            beach = new Tracker { Walker = walker, Name = walker.name, Seed = walker.Seed, LastPosition = walker.transform.position, StuckAnchor = walker.transform.position };
+            float elapsed = 0f;
+            while (elapsed < PinnedRunSeconds)
+            {
+                yield return null;
+                float dt = Time.deltaTime;
+                elapsed += dt;
+                Sample(beach, dt);
+            }
+            completed = true;
+        }
+        finally
+        {
+            Time.captureFramerate = 0;
+            if (!completed && EditorApplication.isPlaying) EditorApplication.ExitPlaymode();
+            if (!completed) NPCPlayTestSupport.End();
+        }
+        yield return new ExitPlayMode();
+        NPCPlayTestSupport.End();
+
+        Assert.AreEqual(PinnedSeed, beach.Seed);
+        Assert.Less(beach.MaxStuckTime, MaxStuckSeconds, $"{beach.Name} (seed {beach.Seed}) stood still while trying to walk");
         CollectionAssert.IsEmpty(NPCPlayTestSupport.Problems, "Errors or warnings were logged during the run");
     }
 

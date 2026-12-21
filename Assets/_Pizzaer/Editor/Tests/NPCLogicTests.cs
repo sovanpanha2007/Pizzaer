@@ -76,6 +76,23 @@ public class NPCLogicTests
         }
     }
 
+    [Test]
+    public void PickRecoveryTarget_WideCone_CanPickSidewaysButNeverTowardsTheBlock()
+    {
+        var home = Vector3.zero;
+        var blocked = Vector3.right;
+        var rng = new System.Random(5);
+        bool sawSideways = false;
+        for (int i = 0; i < 300; i++)
+        {
+            Vector3 dir = (NPCLogic.PickRecoveryTarget(home, 6f, home, blocked, 2f, 150f, rng) - home).normalized;
+            float alongAway = Vector3.Dot(dir, Vector3.left);
+            Assert.GreaterOrEqual(alongAway, Mathf.Cos(150f * Mathf.Deg2Rad) - Eps);
+            if (alongAway < Mathf.Cos(60f * Mathf.Deg2Rad)) sawSideways = true;
+        }
+        Assert.IsTrue(sawSideways, "a wide cone should sometimes leave the narrow 60 degree cone");
+    }
+
     // ---- AnimSpeedMultiplier ----
 
     [Test]

@@ -5,7 +5,8 @@ using UnityEngine;
 public static class NPCLogic
 {
     const int MaxPickAttempts = 16;
-    const float RecoveryConeDegrees = 60f;
+    /// <summary>Default half-width (degrees) of the cone a recovery target is picked in.</summary>
+    public const float DefaultRecoveryCone = 60f;
 
     /// <summary>
     /// Random point inside the circle of <paramref name="radius"/> around <paramref name="home"/>
@@ -34,11 +35,20 @@ public static class NPCLogic
     /// </summary>
     public static Vector3 PickRecoveryTarget(Vector3 home, float radius, Vector3 current, Vector3 blockedDirection, float minDistance, System.Random rng)
     {
+        return PickRecoveryTarget(home, radius, current, blockedDirection, minDistance, DefaultRecoveryCone, rng);
+    }
+
+    /// <summary>
+    /// Same as the overload above, but the target may lie up to <paramref name="coneDegrees"/> either side of
+    /// the way opposite to the block. A wide cone (over 60) lets a walker pinned between two obstacles step sideways.
+    /// </summary>
+    public static Vector3 PickRecoveryTarget(Vector3 home, float radius, Vector3 current, Vector3 blockedDirection, float minDistance, float coneDegrees, System.Random rng)
+    {
         Vector3 away = new Vector3(-blockedDirection.x, 0f, -blockedDirection.z);
         if (away.sqrMagnitude < 0.0001f) away = Vector3.back;
         away.Normalize();
 
-        float tilt = ((float)rng.NextDouble() * 2f - 1f) * RecoveryConeDegrees;
+        float tilt = ((float)rng.NextDouble() * 2f - 1f) * coneDegrees;
         Vector3 dir = Quaternion.Euler(0f, tilt, 0f) * away;
         float dist = Mathf.Lerp(minDistance, Mathf.Max(minDistance, radius), (float)rng.NextDouble());
 

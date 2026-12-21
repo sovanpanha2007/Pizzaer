@@ -25,6 +25,12 @@ public class NPCWalker : MonoBehaviour
     [Tooltip("Ground speed (m/s) the Walk clip was authored for. Playback is scaled by speed / this value so the feet don't slide.")]
     [SerializeField] private float walkClipNaturalSpeed = 1.32f;
 
+    [Header("Advanced")]
+    [Tooltip("Tick to use Fixed Seed instead of a random one, so the same walk can be replayed (for tracking down a bug).")]
+    [SerializeField] private bool useFixedSeed;
+    [Tooltip("Seed for the random choices when Use Fixed Seed is on.")]
+    [SerializeField] private int fixedSeed;
+
     const float ArriveDistance = 0.3f;
     const float MinTargetDistance = 1.5f;
     const float Acceleration = 6f;
@@ -33,6 +39,10 @@ public class NPCWalker : MonoBehaviour
     const float AlignedAngle = 35f;
     const int MaxFailuresBeforeHome = 3;
     const int TargetGroundTries = 8;
+    // Recovery targets: the first tries stay roughly behind the NPC; the later ones may go sideways,
+    // so an NPC pinned between two obstacles (blocked ahead and behind) can still step out.
+    const int NarrowRecoveryTries = 4;
+    const float WideRecoveryCone = 150f;
 
     // Obstacle probe: a sphere that starts above stepOffset so ground and small steps don't count as walls.
     const float ProbeRadius = 0.25f;
@@ -75,7 +85,7 @@ public class NPCWalker : MonoBehaviour
         // re-enabled later (e.g. a role changed from a script), and must not hit null references then.
         controller = GetComponent<CharacterController>();
         animator = GetComponentInChildren<Animator>();
-        Seed = GetInstanceID() ^ System.Environment.TickCount;
+        Seed = useFixedSeed ? fixedSeed : GetInstanceID() ^ System.Environment.TickCount;
         rng = new System.Random(Seed);
         radius = Mathf.Max(radius, 0.5f);
 
@@ -86,6 +96,27 @@ public class NPCWalker : MonoBehaviour
     void Start()
     {
         home = transform.position;
+        BeginRoaming();
+    }
+
+    /// <summary>
+    /// Replays the walk for <paramref name="seed"/> from the current position: new random choices and a
+    /// fresh roaming state (first pause, no target, no recovery in progress). For tests and debugging;
+    /// the walker does not move to its home point. Needs Start to have run (Home is set there).
+    /// </summary>
+    public void Reseed(int seed)
+    {
+        Seed = seed;
+        rng = new System.Random(seed);
+        failures = 0;
+        headingHome = false;
+        currentSpeed = 0f;
+        stuckDetector.Reset();
+        BeginRoaming();
+    }
+
+    void BeginRoaming()
+    {
         target = home;
         // Random first pause so several walkers placed together don't move in step.
         pauseTimer = (float)rng.NextDouble() * pauseMaxSeconds;
@@ -194,8 +225,12 @@ public class NPCWalker : MonoBehaviour
 
         for (int i = 0; i < TargetGroundTries; i++)
         {
-            Vector3 candidate = NPCLogic.PickRecoveryTarget(home, radius, transform.position, blockedDirection, MinTargetDistance, rng);
-            if (HasGroundAt(candidate))
+            // Blocked on the way home: backing off straight away just leads back to the same obstacle, so go around it.
+            float cone = headingHome || i >= NarrowRecoveryTries ? WideRecoveryCone : NPCLogic.DefaultRecoveryCone;
+            Vector3 candidate = NPCLogic.PickRecoveryTarget(home, radius, transform.position, blockedDirection, MinTargetDistance, cone, rng);
+            Vector3 toCandidate = candidate - transform.position;
+            toCandidate.y = 0f;
+            if (HasGroundAt(candidate) && !IsDirectionBlocked(toCandidate.normalized))
             {
                 target = candidate;
                 return;
@@ -205,9 +240,10 @@ public class NPCWalker : MonoBehaviour
         headingHome = true;
     }
 
-    bool IsBlockedAhead()
+    bool IsBlockedAhead() => IsDirectionBlocked(transform.forward);
+
+    bool IsDirectionBlocked(Vector3 forward)
     {
-        Vector3 forward = transform.forward;
         if (!HasGroundAt(transform.position + forward * EdgeLookAhead, MaxDrop)) return true;
 
         Vector3 origin = transform.position + Vector3.up * (controller.stepOffset + ProbeRadius + 0.05f);
