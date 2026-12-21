@@ -66,6 +66,8 @@ public class NPCWalker : MonoBehaviour
     public float MoveSpeed => moveSpeed;
     /// <summary>Where the NPC was placed; it roams around this point.</summary>
     public Vector3 Home => home;
+    /// <summary>Seed of this walker's random choices; tests log it so a failing run can be reproduced.</summary>
+    public int Seed { get; private set; }
 
     void Awake()
     {
@@ -73,7 +75,8 @@ public class NPCWalker : MonoBehaviour
         // re-enabled later (e.g. a role changed from a script), and must not hit null references then.
         controller = GetComponent<CharacterController>();
         animator = GetComponentInChildren<Animator>();
-        rng = new System.Random(GetInstanceID() ^ System.Environment.TickCount);
+        Seed = GetInstanceID() ^ System.Environment.TickCount;
+        rng = new System.Random(Seed);
         radius = Mathf.Max(radius, 0.5f);
 
         // The Customer role is handled by its own component, so a Customer NPC does nothing here.

@@ -34,78 +34,80 @@ public class NPCWalkerSandboxTests
         public float MaxSpeed;
         public float MinY = float.MaxValue;
         public float Travelled;
+        public int Seed;
+        // Pauses that began after the walker first moved; the pause it starts with does not count.
         public int PauseStarts;
         public bool WasPausing;
-    }
-
-    // Static, not captured: the iterator is rebuilt when the Editor reloads scripts on entering play mode.
-    static readonly List<string> Problems = new List<string>();
-
-    // Warnings from other scripts (e.g. the player's animator) are not this test's business;
-    // anything the NPC code logs is tagged [NPC].
-    static void OnLog(string message, string stack, LogType type)
-    {
-        bool isError = type == LogType.Error || type == LogType.Exception || type == LogType.Assert;
-        if (isError || message.Contains("[NPC]")) Problems.Add($"{type}: {message}");
     }
 
     [UnityTest]
     public IEnumerator Walkers_Roam_TwoMinutes_InSandboxViseth()
     {
-        if (!System.IO.File.Exists(ScenePath)) Assert.Ignore("Sandbox_Viseth scene not found.");
+        if (!System.IO.File.Exists(ScenePath)) Assert.Fail($"Scene not found: {ScenePath}");
         EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
-        yield return new EnterPlayMode(true);
-        Problems.Clear();
-        Application.logMessageReceived += OnLog;
-        Time.captureFramerate = Mathf.RoundToInt(1f / FrameSeconds);
-
         var trackers = new List<Tracker>();
-        foreach (NPCWalker w in Object.FindObjectsByType<NPCWalker>(FindObjectsSortMode.None))
+        bool completed = false;
+        NPCPlayTestSupport.Begin();
+        try
         {
-            if (!w.enabled) continue;
-            trackers.Add(new Tracker { Walker = w, Name = w.name, RadiusLimit = w.Radius * 1.5f, SpeedLimit = w.MoveSpeed * SpeedTolerance, LastPosition = w.transform.position, StuckAnchor = w.transform.position });
-        }
-        Assert.GreaterOrEqual(trackers.Count, 1, "No active NPCWalker found in Sandbox_Viseth. Run Pizzaer/Setup Viseth Walker Test.");
+            yield return new EnterPlayMode(false);
+            Time.captureFramerate = Mathf.RoundToInt(1f / FrameSeconds);
 
-        // Let Start() run and the NPCs settle onto the ground before measuring.
-        yield return null;
-        yield return null;
-        foreach (Tracker t in trackers)
-        {
-            t.HomeY = t.Walker.Home.y;
-            t.LastPosition = t.Walker.transform.position;
-            t.StuckAnchor = t.LastPosition;
-        }
+            foreach (NPCWalker w in Object.FindObjectsByType<NPCWalker>(FindObjectsSortMode.None))
+            {
+                if (!w.enabled) continue;
+                trackers.Add(new Tracker { Walker = w, Name = w.name, RadiusLimit = w.Radius * 1.5f, SpeedLimit = w.MoveSpeed * SpeedTolerance, LastPosition = w.transform.position, StuckAnchor = w.transform.position });
+            }
+            Assert.GreaterOrEqual(trackers.Count, 1, "No active NPCWalker found in Sandbox_Viseth. Run Pizzaer/Setup Viseth Walker Test.");
 
-        float elapsed = 0f;
-        while (elapsed < SimulatedSeconds)
-        {
+            // Let Start() run and the NPCs settle onto the ground before measuring.
             yield return null;
-            float dt = Time.deltaTime;
-            elapsed += dt;
-            foreach (Tracker t in trackers) Sample(t, dt);
-        }
+            yield return null;
+            foreach (Tracker t in trackers)
+            {
+                t.HomeY = t.Walker.Home.y;
+                t.Seed = t.Walker.Seed;
+                t.LastPosition = t.Walker.transform.position;
+                t.StuckAnchor = t.LastPosition;
+            }
 
-        Application.logMessageReceived -= OnLog;
-        Time.captureFramerate = 0;
+            float elapsed = 0f;
+            while (elapsed < SimulatedSeconds)
+            {
+                yield return null;
+                float dt = Time.deltaTime;
+                elapsed += dt;
+                foreach (Tracker t in trackers) Sample(t, dt);
+            }
+            completed = true;
+        }
+        finally
+        {
+            // A finally block cannot yield, so a failed run leaves play mode synchronously;
+            // a finished run leaves it through ExitPlayMode below.
+            Time.captureFramerate = 0;
+            if (!completed && EditorApplication.isPlaying) EditorApplication.ExitPlaymode();
+            if (!completed) NPCPlayTestSupport.End();
+        }
         yield return new ExitPlayMode();
+        NPCPlayTestSupport.End();
 
         foreach (Tracker t in trackers)
         {
-            TestContext.Out.WriteLine($"{t.Name}: maxFromHome={t.MaxDistanceFromHome:F2} m, minY={t.MinY:F2}, maxSpeed={t.MaxSpeed:F2} m/s, " +
-                                      $"travelled={t.Travelled:F1} m, pauses={t.PauseStarts}, longestStuck={t.MaxStuckTime:F2} s");
+            TestContext.Out.WriteLine($"{t.Name} (seed {t.Seed}): maxFromHome={t.MaxDistanceFromHome:F2} m, minY={t.MinY:F2}, maxSpeed={t.MaxSpeed:F2} m/s, " +
+                                      $"travelled={t.Travelled:F1} m, pausesAfterMoving={t.PauseStarts}, longestStuck={t.MaxStuckTime:F2} s");
         }
         foreach (Tracker t in trackers)
         {
-            Assert.LessOrEqual(t.MaxDistanceFromHome, t.RadiusLimit, "left its roaming area");
-            Assert.Greater(t.MinY, t.HomeY - 0.5f, "fell through or off the ground");
-            Assert.LessOrEqual(t.MaxSpeed, t.SpeedLimit, "moved faster than configured");
-            Assert.Less(t.MaxStuckTime, MaxStuckSeconds, "stood still while trying to walk");
-            Assert.Greater(t.Travelled, 20f, "barely moved in two minutes");
-            Assert.GreaterOrEqual(t.PauseStarts, 1, "never paused");
+            Assert.LessOrEqual(t.MaxDistanceFromHome, t.RadiusLimit, $"{t.Name} (seed {t.Seed}) left its roaming area");
+            Assert.Greater(t.MinY, t.HomeY - 0.5f, $"{t.Name} (seed {t.Seed}) fell through or off the ground");
+            Assert.LessOrEqual(t.MaxSpeed, t.SpeedLimit, $"{t.Name} (seed {t.Seed}) moved faster than configured");
+            Assert.Less(t.MaxStuckTime, MaxStuckSeconds, $"{t.Name} (seed {t.Seed}) stood still while trying to walk");
+            Assert.Greater(t.Travelled, 20f, $"{t.Name} (seed {t.Seed}) barely moved in two minutes");
+            Assert.GreaterOrEqual(t.PauseStarts, 1, $"{t.Name} (seed {t.Seed}) never paused after it started walking");
         }
-        CollectionAssert.IsEmpty(Problems, "Errors or warnings were logged during the run");
+        CollectionAssert.IsEmpty(NPCPlayTestSupport.Problems, "Errors or warnings were logged during the run");
     }
 
     static void Sample(Tracker t, float dt)
@@ -123,7 +125,7 @@ public class NPCWalkerSandboxTests
         t.MaxDistanceFromHome = Mathf.Max(t.MaxDistanceFromHome, fromHome.magnitude);
 
         bool pausing = t.Walker.IsPausing;
-        if (pausing && !t.WasPausing) t.PauseStarts++;
+        if (pausing && !t.WasPausing && t.Travelled > 0f) t.PauseStarts++;
         t.WasPausing = pausing;
 
         // Standing still on purpose is fine; only time spent not pausing and not progressing counts.
