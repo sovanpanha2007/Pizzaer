@@ -69,18 +69,15 @@ public class NPCWalker : MonoBehaviour
 
     void Awake()
     {
-        // The Customer role is handled by its own component, so a Customer NPC does nothing here.
-        var npc = GetComponent<NPC>();
-        if (npc.Role != NPCRole.Walker)
-        {
-            enabled = false;
-            return;
-        }
-
+        // Cache everything before the role check: a component switched off for its role can be
+        // re-enabled later (e.g. a role changed from a script), and must not hit null references then.
         controller = GetComponent<CharacterController>();
         animator = GetComponentInChildren<Animator>();
         rng = new System.Random(GetInstanceID() ^ System.Environment.TickCount);
         radius = Mathf.Max(radius, 0.5f);
+
+        // The Customer role is handled by its own component, so a Customer NPC does nothing here.
+        if (GetComponent<NPC>().Role != NPCRole.Walker) enabled = false;
     }
 
     void Start()
