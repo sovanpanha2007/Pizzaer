@@ -27,6 +27,12 @@ public class NPCCustomerSandboxTests
     const float OpenGroundX = -20f;
     const float MinPizzaWidth = 0.2f;
     const float MaxPizzaWidth = 0.6f;
+    const int PoseBlendFrames = 15; // the pose fades at 5 weight/s: 1 s at most, 30 fps
+    const int WalkFrames = 20;
+    const float WalkStepMeters = 0.05f;
+    const float MaxWristToHoldPoint = 0.5f;
+    const float StableToleranceMeters = 0.01f;
+    const string WalkStateName = "CharacterArmature|Walk";
 
     class Customer
     {
@@ -38,6 +44,19 @@ public class NPCCustomerSandboxTests
         public Vector3 IdleWrist;
         // Where the customer stands when nothing is going on with it; updated after its own greeting.
         public Quaternion RestRotation;
+    }
+
+    // The player's own arm pose (NPCHoldPose on the player in Sandbox_Viseth) and where its wrists rest without it.
+    class PlayerRig
+    {
+        public Transform Root;
+        public NPCHoldPose Pose;
+        public Animator Animator;
+        public Transform HoldPoint;
+        public Transform WristLeft;
+        public Transform WristRight;
+        public Vector3 IdleLeft;
+        public Vector3 IdleRight;
     }
 
     [UnityTest]
@@ -79,6 +98,8 @@ public class NPCCustomerSandboxTests
             Assert.IsNotNull(shop.holdPoint, "Shop zone has no Hold Point; run Pizzaer/Setup Viseth Customer Test");
 
             yield return Wait(SettleFrames);
+            PlayerRig player = FindPlayerRig(movement);
+            AssertPlayerPoseOff(player, "Player before picking anything up");
             Customer c1 = FindCustomer(house1);
             Customer c2 = FindCustomer(house2);
             Vector3 pizzaStart = pizza.transform.position;
@@ -94,6 +115,10 @@ public class NPCCustomerSandboxTests
             yield return PressE(keyboard);
             Assert.IsTrue(pizza.IsHeld, "Shop E did not pick the pizza up");
             AssertCarriedByPlayer(pizza, controller, "Pizza carried by the player");
+            yield return Wait(PoseBlendFrames);
+            AssertPlayerHolding(player, "Player after the shop pickup");
+            yield return AssertPlayerPoseStable(player, "Player standing still while carrying");
+            yield return AssertPlayerPoseWhileWalking(player, controller, "Player walking while carrying");
             yield return StandIn(controller, house2);
             yield return PressE(keyboard);
             yield return Wait(SettleFrames);
@@ -108,6 +133,7 @@ public class NPCCustomerSandboxTests
             yield return ObserveGreeting(c1, controller.transform);
             AssertHoldingPose(c1, "Customer 1 after the greeting");
             AssertPizzaSize(pizza, "Pizza held by customer 1");
+            AssertPlayerPoseOff(player, "Player after delivering to House 1");
             c1.RestRotation = c1.Npc.transform.rotation;
             AssertNothingTaken(c2, pizza, "Customer 2 while customer 1 holds the pizza");
 
@@ -121,6 +147,8 @@ public class NPCCustomerSandboxTests
             Assert.AreEqual(c1.IdleWrist.z, WristInRoot(c1).z, 0.03f, "Customer 1's arm did not return to idle");
 
             // Second order: House 2 works for customer 2, customer 1 is not involved.
+            yield return Wait(PoseBlendFrames);
+            AssertPlayerHolding(player, "Player after the second shop pickup");
             yield return StandIn(controller, house2);
             yield return PressE(keyboard);
             AssertTaken(c2, pizza, "Delivery to House 2");
@@ -128,6 +156,7 @@ public class NPCCustomerSandboxTests
             AssertHoldingPose(c2, "Customer 2 after the greeting");
             AssertPizzaSize(pizza, "Pizza held by customer 2");
             AssertNothingTaken(c1, pizza, "Customer 1 during the second delivery");
+            AssertPlayerPoseOff(player, "Player after delivering to House 2");
 
             Assert.AreEqual(2, DeliveryManager.Instance.currentIndex, "Both orders should be delivered");
             completed = true;
@@ -145,6 +174,90 @@ public class NPCCustomerSandboxTests
         NPCPlayTestSupport.End();
 
         CollectionAssert.IsEmpty(NPCPlayTestSupport.Problems, "Errors or [NPC] warnings were logged during the run");
+    }
+
+
+    // ---- the player's hold pose ----
+
+    static PlayerRig FindPlayerRig(PlayerMovement movement)
+    {
+        var pose = movement.GetComponent<NPCHoldPose>();
+        Assert.IsNotNull(pose, "The player has no NPCHoldPose; run Pizzaer/Setup Viseth Player Hold Pose");
+        Transform[] all = movement.GetComponentsInChildren<Transform>();
+        var rig = new PlayerRig
+        {
+            Root = movement.transform,
+            Pose = pose,
+            Animator = movement.GetComponentInChildren<Animator>(),
+            HoldPoint = pose.HoldPoint,
+            WristLeft = all.First(t => t.name == "Wrist.L"),
+            WristRight = all.First(t => t.name == "Wrist.R"),
+        };
+        rig.IdleLeft = rig.Root.InverseTransformPoint(rig.WristLeft.position);
+        rig.IdleRight = rig.Root.InverseTransformPoint(rig.WristRight.position);
+        return rig;
+    }
+
+    static Vector3 InPlayerSpace(PlayerRig p, Transform wrist) => p.Root.InverseTransformPoint(wrist.position);
+
+    // Not carrying: no pose, and the left wrist is back where the animation alone puts it (the free arm of the idle pose).
+    static void AssertPlayerPoseOff(PlayerRig p, string what)
+    {
+        Assert.AreEqual(0, p.HoldPoint.childCount, $"{what}: the player still has the pizza");
+        Assert.AreEqual(0f, p.Pose.Weight, 0.001f, $"{what}: the player's hold pose is still on");
+        Assert.AreEqual(0f, Vector3.Distance(p.IdleLeft, InPlayerSpace(p, p.WristLeft)), 0.05f, $"{what}: the left arm did not return to idle");
+    }
+
+    // Carrying: pose fully on, the left wrist has moved forward from idle, and both hands are around the hold point.
+    static void AssertPlayerHolding(PlayerRig p, string what)
+    {
+        Assert.AreEqual(1, p.HoldPoint.childCount, $"{what}: the pizza is not in the player's hold point");
+        Assert.AreEqual(1f, p.Pose.Weight, 0.001f, $"{what}: the player's hold pose is not fully on");
+        Vector3 left = InPlayerSpace(p, p.WristLeft);
+        Vector3 right = InPlayerSpace(p, p.WristRight);
+        TestContext.Out.WriteLine($"{what}: wrists in player space L {left} R {right}; left moved {left.z - p.IdleLeft.z:F2} m forward");
+        Assert.Greater(left.z - p.IdleLeft.z, 0.1f, $"{what}: the left arm did not move forward into the hold pose");
+        Assert.Less(left.z - p.IdleLeft.z, 0.6f, $"{what}: the left arm moved implausibly far");
+        AssertHandsInFrontOfChest(p, what);
+    }
+
+    // Hands at chest height in front of the body (not through it), close to where the pizza is.
+    static void AssertHandsInFrontOfChest(PlayerRig p, string what)
+    {
+        foreach (Transform wrist in new[] { p.WristLeft, p.WristRight })
+        {
+            Vector3 local = InPlayerSpace(p, wrist);
+            Assert.Greater(local.z, 0.15f, $"{what}: {wrist.name} is not in front of the chest ({local})");
+            Assert.That(local.y, Is.InRange(0.8f, 1.4f), $"{what}: {wrist.name} is not at chest height ({local})");
+            Assert.Less(Vector3.Distance(wrist.position, p.HoldPoint.position), MaxWristToHoldPoint, $"{what}: {wrist.name} is far from the hold point");
+        }
+    }
+
+    // The offsets must not pile up: the wrists stay put while the pizza stays in the hands.
+    static IEnumerator AssertPlayerPoseStable(PlayerRig p, string what)
+    {
+        Vector3 left = InPlayerSpace(p, p.WristLeft);
+        Vector3 right = InPlayerSpace(p, p.WristRight);
+        yield return Wait(60);
+        Assert.AreEqual(1f, p.Pose.Weight, 0.001f, $"{what}: weight changed");
+        Assert.AreEqual(0f, Vector3.Distance(left, InPlayerSpace(p, p.WristLeft)), StableToleranceMeters, $"{what}: the left wrist drifted (offsets piling up?)");
+        Assert.AreEqual(0f, Vector3.Distance(right, InPlayerSpace(p, p.WristRight)), StableToleranceMeters, $"{what}: the right wrist drifted (offsets piling up?)");
+    }
+
+    // The test cannot press WASD, so it plays the Walk state and moves the CharacterController by hand,
+    // which is what the pose sees while the real player walks.
+    static IEnumerator AssertPlayerPoseWhileWalking(PlayerRig p, CharacterController controller, string what)
+    {
+        int walk = Animator.StringToHash(WalkStateName);
+        Assert.IsTrue(p.Animator.HasState(0, walk), $"{what}: the player's controller has no '{WalkStateName}' state");
+        for (int i = 0; i < WalkFrames; i++)
+        {
+            p.Animator.Play(walk, 0, i / (float)WalkFrames);
+            controller.Move(controller.transform.forward * WalkStepMeters);
+            yield return null;
+            Assert.AreEqual(1f, p.Pose.Weight, 0.001f, $"{what}: the pose weight changed while walking");
+            AssertHandsInFrontOfChest(p, $"{what} (frame {i})");
+        }
     }
 
     // ---- scene lookup ----
