@@ -4,7 +4,6 @@ using UnityEngine.InputSystem;
 // Handles the player's movement in the Town scene:
 //   - W A S D      walk (camera-relative)
 //   - Left Shift   run
-//   - Space        jump
 //
 // The movement direction is ALWAYS relative to the camera's horizontal
 // facing direction (where the camera points on the X/Z plane), so "W"
@@ -14,7 +13,7 @@ using UnityEngine.InputSystem;
 //   - A CharacterController on the same GameObject (added automatically).
 //   - A Camera assigned to `cam` (or left null -> it uses Camera.main).
 //   - An Animator (on this object or a child, e.g. FoodWorker) with the
-//     parameters:  Speed (Float), IsGrounded (Bool), Jump (Trigger)
+//     parameters:  Speed (Float), IsGrounded (Bool)
 [RequireComponent(typeof(CharacterController))]
 public class PlayerMovement : MonoBehaviour
 {
@@ -23,17 +22,12 @@ public class PlayerMovement : MonoBehaviour
     public float runSpeed = 6f;         // speed while holding Left Shift
     public float rotationSpeed = 10f;   // how fast the body turns to face movement
 
-    [Header("Jump & Gravity")]
-    public float jumpHeight = 1.2f;     // desired jump height (m)
+    [Header("Gravity")]
     public float gravity = -9.81f;      // downward acceleration (m/s^2)
 
     [Header("Ground Check")]
     public float groundCheckDistance = 0.3f; // how far below the feet to look for ground
     public LayerMask groundMask = ~0;        // what counts as ground (everything by default)
-
-    [Header("Jump Feel")]
-    public float coyoteTime = 0.1f;      // still allowed to jump this long after leaving ground
-    public float jumpBufferTime = 0.1f;  // a Space press is remembered this long before landing
 
     [Header("References")]
     public Camera cam;                   // the camera used for movement direction (optional)
@@ -45,24 +39,17 @@ public class PlayerMovement : MonoBehaviour
     // Cached Animator parameter IDs (faster than using strings every frame).
     static readonly int SpeedHash = Animator.StringToHash("Speed");
     static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
-    static readonly int JumpHash = Animator.StringToHash("Jump");
 
     CharacterController controller;      // Unity's built-in movement collider
-    Vector3 velocity;                    // current vertical speed (gravity/jump)
+    Vector3 velocity;                    // current vertical speed (gravity)
 
     bool isGrounded;                     // true when the ground check hits something below
-    float lastGroundedTime;              // the last Time.time the player was grounded
-    float lastJumpPressedTime;           // the last Time.time Space was pressed
 
     void Awake()
     {
         controller = GetComponent<CharacterController>();
         if (cam == null) cam = Camera.main;
         if (animator == null) animator = GetComponentInChildren<Animator>();
-
-        // Start these far in the past so there is no accidental first-frame jump.
-        lastGroundedTime = -999f;
-        lastJumpPressedTime = -999f;
     }
 
     void LateUpdate()
@@ -111,26 +98,6 @@ public class PlayerMovement : MonoBehaviour
 
         // Stick to the ground so the controller doesn't "float" on slopes.
         if (isGrounded && velocity.y < 0f) velocity.y = -2f;
-
-        // Coyote time: remember we were grounded, but only while NOT rising,
-        // so a quick second Space press can't cause an accidental double jump.
-        if (isGrounded && velocity.y <= 0f) lastGroundedTime = Time.time;
-
-        // Jump buffer: remember the exact moment Space was pressed.
-        if (Keyboard.current.spaceKey.wasPressedThisFrame) lastJumpPressedTime = Time.time;
-
-        bool canJump = (Time.time - lastGroundedTime) <= coyoteTime;     // on/near ground recently
-        bool wantsJump = (Time.time - lastJumpPressedTime) <= jumpBufferTime; // pressed Space recently
-
-        if (canJump && wantsJump)
-        {
-            // v = sqrt(2 * g * h) -> the upward speed needed to reach `jumpHeight`.
-            velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
-            lastGroundedTime = -999f; // consume the coyote window (no double jump)
-            lastJumpPressedTime = -999f; // consume the buffered press
-
-            if (animator != null) animator.SetTrigger(JumpHash);
-        }
 
         // Apply gravity, then move horizontally + vertically in a single call.
         velocity.y += gravity * Time.deltaTime;
