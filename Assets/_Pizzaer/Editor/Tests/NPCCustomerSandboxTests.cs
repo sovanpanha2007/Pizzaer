@@ -25,6 +25,8 @@ public class NPCCustomerSandboxTests
     const float FacingToleranceDegrees = 10f;
     // Empty ground between the walkers and the houses, away from every zone.
     const float OpenGroundX = -20f;
+    const float MinPizzaWidth = 0.2f;
+    const float MaxPizzaWidth = 0.6f;
 
     class Customer
     {
@@ -91,6 +93,7 @@ public class NPCCustomerSandboxTests
             yield return StandIn(controller, shop);
             yield return PressE(keyboard);
             Assert.IsTrue(pizza.IsHeld, "Shop E did not pick the pizza up");
+            AssertCarriedByPlayer(pizza, controller, "Pizza carried by the player");
             yield return StandIn(controller, house2);
             yield return PressE(keyboard);
             yield return Wait(SettleFrames);
@@ -104,6 +107,7 @@ public class NPCCustomerSandboxTests
             AssertTaken(c1, pizza, "Delivery to House 1");
             yield return ObserveGreeting(c1, controller.transform);
             AssertHoldingPose(c1, "Customer 1 after the greeting");
+            AssertPizzaSize(pizza, "Pizza held by customer 1");
             c1.RestRotation = c1.Npc.transform.rotation;
             AssertNothingTaken(c2, pizza, "Customer 2 while customer 1 holds the pizza");
 
@@ -122,6 +126,7 @@ public class NPCCustomerSandboxTests
             AssertTaken(c2, pizza, "Delivery to House 2");
             yield return ObserveGreeting(c2, controller.transform);
             AssertHoldingPose(c2, "Customer 2 after the greeting");
+            AssertPizzaSize(pizza, "Pizza held by customer 2");
             AssertNothingTaken(c1, pizza, "Customer 1 during the second delivery");
 
             Assert.AreEqual(2, DeliveryManager.Instance.currentIndex, "Both orders should be delivered");
@@ -256,6 +261,30 @@ public class NPCCustomerSandboxTests
         Vector3 forward = c.Npc.transform.forward;
         forward.y = 0f;
         return Vector3.Angle(forward, to);
+    }
+
+    // The pizza should look like a pizza box in hand, whoever holds it (about 0.35 m).
+    static void AssertPizzaSize(PizzaPickUp pizza, string what)
+    {
+        Renderer[] renderers = pizza.GetComponentsInChildren<Renderer>();
+        Assert.IsNotEmpty(renderers, $"{what}: the pizza has no renderer");
+        Bounds bounds = renderers[0].bounds;
+        foreach (Renderer r in renderers) bounds.Encapsulate(r.bounds);
+        float width = Mathf.Max(bounds.size.x, bounds.size.z);
+        TestContext.Out.WriteLine($"{what}: world width {width:F2} m");
+        Assert.That(width, Is.InRange(MinPizzaWidth, MaxPizzaWidth), $"{what}: world width is {width:F2} m");
+    }
+
+    // The player's hold point sits in front of the body, below the head, and the pizza has a sane size.
+    static void AssertCarriedByPlayer(PizzaPickUp pizza, CharacterController player, string what)
+    {
+        Vector3 local = player.transform.InverseTransformPoint(pizza.transform.position);
+        TestContext.Out.WriteLine($"{what}: hold point in player space {local}");
+        Assert.Less(local.y, player.height * 0.9f, $"{what}: held pizza is up at head height or above");
+        Assert.Greater(local.y, 0.3f, $"{what}: held pizza is down at the feet");
+        Assert.That(local.z, Is.InRange(0.1f, 1f), $"{what}: held pizza is not in front of the player");
+        Assert.Less(Mathf.Abs(local.x), 0.5f, $"{what}: held pizza is off to the side");
+        AssertPizzaSize(pizza, what);
     }
 
     // Holding the pizza: the pose is fully on, the pizza sits in the hold point, and the free (right) wrist
