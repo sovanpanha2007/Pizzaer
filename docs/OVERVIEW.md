@@ -57,7 +57,6 @@ This is what the player does again and again:
 | W A S D | Walk |
 | Mouse | Look around (camera) |
 | Left Shift | Run |
-| Space | Jump |
 | **E** | Talk / pick up pizza / deliver pizza (only inside a zone) |
 | Mouse click | Buttons in menus |
 
@@ -91,7 +90,7 @@ Order of houses is mixed on purpose, so the player walks around the whole town.
 
 ### ✅ Must-have (Milestone 1 — "Playable build", due Nov 10)
 - Small town map: roads, a roundabout, a park, buildings, signs, 1 pizza shop, 5 numbered houses
-- Third-person character that walks, runs, and jumps (Unity Starter Assets)
+- Third-person character that walks and runs (`PlayerMovement`)
 - Trigger zones at the shop and houses with a "Press E" prompt
 - Delivery system: 5 orders, one at a time, wrong-house message
 - Target marker over the next place to go

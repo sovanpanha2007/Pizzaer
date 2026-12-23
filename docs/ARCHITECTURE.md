@@ -124,12 +124,15 @@ All scripts are in `Assets/_Pizzaer/Scripts/`. File name = class name.
 | `DeliveryOrder.cs` | Core | Panha | — (data class, not a component) | Data for 1 order: house number, pizza name, customer name, customer line, reward |
 | `DeliveryManager.cs` | Core | Panha | `Core_GameManager` | **The boss.** Keeps the order list, which order is next, "has pizza?", money. Decides what happens when the player presses E. |
 | `InteractZone.cs` | Gameplay | Viset | `Zone_Shop`, `Zone_House` | Notices when the player walks in/out and presses E. Tells DeliveryManager. |
-| `TargetMarker.cs` | Gameplay | Viset | `Marker_Target` | Moves above the next target, spins. Can hide. |
+| `TargetMarker.cs` | Gameplay | Viset | `Marker_Target` | Moves above the next target, spins, bobs. Can hide. Optional `heightInPlayerHeights` (above 0): the pin sits that many player heights above the ground under the target, so it stays low for a small player (Town 2 uses it). |
+| `PlayerMovement.cs` | Gameplay | Viset | `Player_Casual` (Town 2), player prefabs | WASD walk and Left Shift run, camera-relative. No jump. Horizontal speed is multiplied by the player's scale, so a 0.3-scale player walks 0.3 times as fast. |
+| `PizzaPickUp.cs` | Gameplay | Viset | the shared `Pizza` | Attaches the pizza to the player's (or a customer's) hold point. Keeps its own size (`baseScale`) on pick up, hand over and drop, so a scaled parent does not shrink it. |
+| `NPCWalker.cs` | Gameplay | Viset | `NPC_*` prefabs | Walker role: roams around its start point, or walks an optional patrol path. Movement and distances scale with the NPC's scale. See [NPC_HOWTO.md](NPC_HOWTO.md). |
 | `UIManager.cs` | UI | Panha | `UI_Canvas` | Shows money, order text, "Press E", dialogue, win panel. Has button functions. |
 | `MainMenu.cs` | UI | Viset | Canvas in `MainMenu` scene | Play / Start / Quit buttons, loads `Town`. |
 | `AudioManager.cs` | Audio | Viset | `Core_Audio` | Plays sound effects. Music plays by itself (AudioSource with Loop). |
 
-Player movement uses **Starter Assets** scripts (`ThirdPersonController`, `StarterAssetsInputs`). We **don't** write movement code.
+Player movement uses our `PlayerMovement.cs` in every scene (walk and run, no jump). Starter Assets is not in the project.
 
 ---
 
@@ -390,7 +393,7 @@ public class InteractZone : MonoBehaviour
 ```csharp
 using UnityEngine;
 
-// A glowing pillar that floats above the next place to go.
+// The pin that floats above the next place to go.
 public class TargetMarker : MonoBehaviour
 {
     public float height = 4f;       // how high above the target
@@ -398,34 +401,38 @@ public class TargetMarker : MonoBehaviour
     public float bobAmount = 0.3f;  // up/down movement
     public float bobSpeed = 2f;
 
-    Vector3 basePosition;
+    // 0 = off (use height / the zone's markerHeight). Above 0 = the pin sits this many
+    // player heights above the ground at the target, so it stays low for a small player.
+    public float heightInPlayerHeights = 0f;
 
-    void Awake()
-    {
-        basePosition = transform.position;
-    }
+    Vector3 basePosition;
 
     // Move above a target and show the marker.
     public void MoveTo(Transform target)
     {
-        basePosition = target.position + Vector3.up * height;
+        if (heightInPlayerHeights > 0f)
+        {
+            // raycast down to the ground, then add N x the player's height (scale included)
+            basePosition = new Vector3(target.position.x,
+                                       GroundY(target.position) + heightInPlayerHeights * PlayerHeight(),
+                                       target.position.z);
+        }
+        else
+        {
+            basePosition = target.position + Vector3.up * height; // (a zone's markerHeight overrides height)
+        }
         transform.position = basePosition;
         gameObject.SetActive(true);
     }
 
     // Hide the marker (game finished).
-    public void Hide()
-    {
-        gameObject.SetActive(false);
-    }
+    public void Hide() { gameObject.SetActive(false); }
 
-    void Update()
-    {
-        transform.Rotate(0f, spinSpeed * Time.deltaTime, 0f);
-        transform.position = basePosition + Vector3.up * Mathf.Sin(Time.time * bobSpeed) * bobAmount;
-    }
+    // Update(): spin, and bob around basePosition.
 }
 ```
+
+(Shortened here. The real file also has `GroundY` and `PlayerHeight` helpers; read `TargetMarker.cs` for the full code.)
 
 ### `UIManager.cs` (Panha writes it, Soth attaches it to `UI_Canvas`)
 
