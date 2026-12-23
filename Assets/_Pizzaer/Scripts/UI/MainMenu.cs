@@ -59,7 +59,7 @@ public class MainMenu : MonoBehaviour
     // Level 2 Button: Select Town2
     public void OnSelectLevel2()
     {
-        selectedScene = "Town2";
+        selectedScene = "Town 2";
         OpenStoryPanel();
 
         Debug.Log("Selected Level 2: Town2");
