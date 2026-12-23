@@ -704,8 +704,55 @@ public static class PizzaerLevelSetup
 
     // ---------------------------------------------------------------- houses
 
+    // A house zone that already exists keeps its position, rotation, trigger
+    // size and DropSpot: they are hand-placed on the sidewalk in front of the
+    // door, and a re-run must not push them back onto the road. Placement is
+    // only computed for a zone (or DropSpot) that is missing.
     static InteractZone EnsureHouseZone(Scene scene, Transform building, CustomerSpec spec, PizzaPickUp pizza,
                                         float groundY, List<Bounds> roads, List<Bounds> obstacles, Bounds bounds)
+    {
+        string zoneName = "Zone_House_" + spec.houseNumber;
+
+        Transform existingZone = building.Find(zoneName);
+        GameObject zoneGO = existingZone != null ? existingZone.gameObject : new GameObject(zoneName);
+        if (existingZone == null)
+        {
+            zoneGO.transform.SetParent(building, false);
+            PlaceNewHouseZone(zoneGO, bounds, groundY, roads, obstacles);
+        }
+
+        BoxCollider box = zoneGO.GetComponent<BoxCollider>();
+        if (box == null)
+        {
+            box = zoneGO.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.center = Vector3.zero;
+            box.size = new Vector3(2.4f, ZoneDepth, 2.2f);
+            box.enabled = true;
+        }
+
+        InteractZone zone = zoneGO.GetComponent<InteractZone>();
+        if (zone == null) zone = zoneGO.AddComponent<InteractZone>();
+        zone.zoneType = ZoneType.House;
+        zone.houseNumber = spec.houseNumber;
+        zone.pizza = pizza;
+
+        Transform existingDrop = zoneGO.transform.Find("DropSpot");
+        GameObject dropGO = existingDrop != null ? existingDrop.gameObject : new GameObject("DropSpot");
+        if (existingDrop == null)
+        {
+            dropGO.transform.SetParent(zoneGO.transform, false);
+            dropGO.transform.localPosition = new Vector3(0f, -ZoneDepth * 0.5f + 0.15f, 0f);
+        }
+        zone.dropSpot = dropGO.transform;
+
+        EditorUtility.SetDirty(zone);
+        return zone;
+    }
+
+    // First-time placement only: picks the wall side that touches a road.
+    static void PlaceNewHouseZone(GameObject zoneGO, Bounds bounds, float groundY,
+                                  List<Bounds> roads, List<Bounds> obstacles)
     {
         Vector3 normal = Vector3.forward;
         Vector3 point = bounds.center;
@@ -723,9 +770,6 @@ public static class PizzaerLevelSetup
             Vector3 p = bounds.center + side * (halfExtent + HouseFrontOffset);
             p.y = groundY + ZoneDepth * 0.5f;
 
-            Bounds trigger = new Bounds(p, new Vector3(alongZ ? width : 2.2f, ZoneDepth,
-                                                       alongZ ? 2.2f : width));
-
             // Prefer the side that touches a road, then the side that does not
             // poke into another building or prop, then the side facing town.
             float score = 0f;
@@ -742,49 +786,30 @@ public static class PizzaerLevelSetup
             }
         }
 
-        string zoneName = "Zone_House_" + spec.houseNumber;
-
-        Transform existingZone = building.Find(zoneName);
-        GameObject zoneGO = existingZone != null ? existingZone.gameObject : new GameObject(zoneName);
-        if (existingZone == null) zoneGO.transform.SetParent(building, false);
-
         zoneGO.transform.position = point;
         zoneGO.transform.rotation = Quaternion.LookRotation(normal, Vector3.up);
         zoneGO.transform.localScale = Vector3.one;
 
-        BoxCollider box = zoneGO.GetComponent<BoxCollider>();
-        if (box == null) box = zoneGO.AddComponent<BoxCollider>();
+        BoxCollider box = zoneGO.AddComponent<BoxCollider>();
         box.isTrigger = true;
         box.center = Vector3.zero;
         box.size = new Vector3(zoneWidth, ZoneDepth, 2.2f);
         box.enabled = true;
-
-        InteractZone zone = zoneGO.GetComponent<InteractZone>();
-        if (zone == null) zone = zoneGO.AddComponent<InteractZone>();
-        zone.zoneType = ZoneType.House;
-        zone.houseNumber = spec.houseNumber;
-        zone.pizza = pizza;
-
-        Transform existingDrop = zoneGO.transform.Find("DropSpot");
-        GameObject dropGO = existingDrop != null ? existingDrop.gameObject : new GameObject("DropSpot");
-        if (existingDrop == null) dropGO.transform.SetParent(zoneGO.transform, false);
-        dropGO.transform.localPosition = new Vector3(0f, -ZoneDepth * 0.5f + 0.15f, 0f);
-        zone.dropSpot = dropGO.transform;
-
-        EditorUtility.SetDirty(zone);
-        return zone;
     }
 
     // A solid, axis-aligned block that matches a building's measured bounds,
-    // kept on its own child object so it can be rebuilt without touching the
-    // building prefab itself.
+    // kept on its own child object so it never touches the building prefab
+    // itself. Created only when missing.
     static void EnsureBlock(GameObject owner, Bounds worldBounds)
     {
         if (owner == null || worldBounds.size.sqrMagnitude < 0.001f) return;
 
-        Transform existing = owner.transform.Find("Block");
-        GameObject go = existing != null ? existing.gameObject : new GameObject("Block");
-        if (existing == null) go.transform.SetParent(owner.transform, false);
+        // An existing Block is kept as it is (size, centre, enabled): the Town 2
+        // house Blocks were resized by hand to leave the yards walkable.
+        if (owner.transform.Find("Block") != null) return;
+
+        GameObject go = new GameObject("Block");
+        go.transform.SetParent(owner.transform, false);
 
         go.transform.localScale = Vector3.one;
         go.transform.rotation = Quaternion.identity;
