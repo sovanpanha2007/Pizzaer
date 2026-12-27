@@ -1,0 +1,107 @@
+<mxfile host="app.diagrams.net" agent="opencode" version="24.0.0">
+  <diagram id="pizzaer-architecture-dark" name="PIZZAER Architecture">
+    <mxGraphModel dx="1600" dy="1000" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="930" background="#1A1612" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ================= BACKGROUND ================= -->
+        <mxCell id="bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1A1612;strokeColor=none;locked=1;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1560" height="930" as="geometry" />
+        </mxCell>
+
+        <!-- ================= HEADER ================= -->
+        <mxCell id="title" value="&lt;b&gt;PIZZAER: Grandpa Lim's Opening Day Rush&lt;/b&gt; — Architecture" style="text;html=1;align=left;verticalAlign=middle;fontSize=24;fontColor=#F5EDE4;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="30" y="16" width="1100" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Unity 6 (6000.3.8f1) · URP · New Input System · TextMeshPro · Cinemachine · Input → Player → Zones &amp;amp; NPCs → Game Manager → UI / Audio / Levels" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#A8978A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="30" y="50" width="1100" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="arrows = runtime call / event flow · labels = messages" style="text;html=1;align=right;verticalAlign=middle;fontSize=10;fontColor=#8F7F70;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="50" width="380" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ================= COLUMN HEADERS ================= -->
+        <mxCell id="hdr1" value="Input System" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#E58B63;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="20" y="86" width="200" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr2" value="Core Gameplay Entities" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#E58B63;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="300" y="86" width="400" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr3" value="Central Manager" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#E58B63;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="800" y="86" width="330" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr4" value="Output &amp;amp; Scene Systems" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#E58B63;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="86" width="300" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ================= COLUMN 1: INPUT SYSTEM ================= -->
+        <mxCell id="input" value="&lt;font style=&quot;font-size:14px&quot; color=&quot;#FFFFFF&quot;&gt;&lt;b&gt;Input System&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#E58B63&quot;&gt;Unity Input System (New)&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;W A S D&lt;/b&gt; → Walk (camera-relative)&lt;br&gt;&lt;b&gt;Left Shift&lt;/b&gt; → Run (6 m/s)&lt;br&gt;&lt;b&gt;E&lt;/b&gt; → Interact · pick up / deliver&lt;br&gt;&lt;b&gt;Mouse orbit&lt;/b&gt; → CinemachineInputAxisController&lt;br&gt;&lt;b&gt;UI click&lt;/b&gt; → EventSystem + InputSystemUIInputModule&lt;br&gt;&lt;br&gt;&lt;font color=&quot;#A8978A&quot;&gt;Keyboard.current read in PlayerMovement &amp;amp; InteractZone&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#241E19;strokeColor=#5A4D41;strokeWidth=1.2;align=left;verticalAlign=top;spacingLeft=12;spacingRight=10;spacingTop=10;fontColor=#E8DED1;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="20" y="124" width="200" height="216" as="geometry" />
+        </mxCell>
+
+        <!-- ================= COLUMN 2: PLAYER & DELIVERY ZONES ================= -->
+        <mxCell id="player" value="&lt;font style=&quot;font-size:14px&quot; color=&quot;#FFFFFF&quot;&gt;&lt;b&gt;Player &amp;amp; Camera&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#E58B63&quot;&gt;Player-with-Cam (scale 0.75 in Town 2)&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;PlayerMovement&lt;/b&gt; — LateUpdate: WASD + camera-relative move, run, gravity, scale-aware; drives Animator (Speed / IsGrounded)&lt;br&gt;&lt;b&gt;CharacterController&lt;/b&gt; — radius 0.5 · height 2 · stepOffset 0.3&lt;br&gt;&lt;b&gt;Animator&lt;/b&gt; — Armature / FoodWorker model&lt;br&gt;&lt;b&gt;Main Camera&lt;/b&gt; — CinemachineBrain&lt;br&gt;&lt;b&gt;FreeLook Camera&lt;/b&gt; — CinemachineCamera · OrbitalFollow · RotationComposer · InputAxisController&lt;br&gt;&lt;b&gt;PizaHoldPoint&lt;/b&gt; — pizza parent" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#241E19;strokeColor=#5A4D41;strokeWidth=1.2;align=left;verticalAlign=top;spacingLeft=12;spacingRight=10;spacingTop=10;fontColor=#E8DED1;fontSize=10.5;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="300" y="124" width="400" height="210" as="geometry" />
+        </mxCell>
+
+        <mxCell id="zones" value="&lt;font style=&quot;font-size:14px&quot; color=&quot;#FFFFFF&quot;&gt;&lt;b&gt;Delivery Zones &amp;amp; NPCs&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#E58B63&quot;&gt;InteractZone + BoxCollider (Is Trigger)&lt;/font&gt;&lt;br&gt;Zone_Shop (under Gameplay) · Zone_House_1 … Zone_House_5 (under Buildings)&lt;br&gt;accepts &lt;b&gt;Player&lt;/b&gt; tag or parent PlayerMovement&lt;br&gt;fields: zoneType · houseNumber · pizza · holdPoint · dropSpot · markerHeight&lt;br&gt;OnTriggerEnter / Exit → DeliveryManager.Instance&lt;br&gt;&lt;b&gt;E&lt;/b&gt; → TryPickUp / TryDrop → PickUp / Drop&lt;br&gt;UnityEvents: onPlayerEntered · onPlayerExited · onInteracted&lt;br&gt;&lt;br&gt;&lt;b&gt;PizzaPickUp&lt;/b&gt; (Pizza) — PickUp(holdPoint) · HandTo(target) · Drop(spot)&lt;br&gt;keeps own baseScale · IsHeld while parented&lt;br&gt;&lt;b&gt;TargetMarker&lt;/b&gt; (Target_marker) — MoveTo(target) · Hide()&lt;br&gt;spins + bobs above the active target; height = zone.markerHeight or heightInPlayerHeights&lt;br&gt;&lt;br&gt;&lt;b&gt;NPC prefabs&lt;/b&gt; — NPC role component&lt;br&gt;&lt;b&gt;NPCWalker&lt;/b&gt; — roam / patrol, CharacterController, raycast avoidance&lt;br&gt;&lt;b&gt;NPCCustomer&lt;/b&gt; — listens for onInteracted, takes free pizza → holdPoint&lt;br&gt;NPCHoldPose · NPCLogic · NPCStuckDetector" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#241E19;strokeColor=#5A4D41;strokeWidth=1.2;align=left;verticalAlign=top;spacingLeft=12;spacingRight=10;spacingTop=10;fontColor=#E8DED1;fontSize=10.5;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="300" y="404" width="400" height="456" as="geometry" />
+        </mxCell>
+
+        <!-- ================= COLUMN 3: GAME MANAGER (HERO) ================= -->
+        <mxCell id="gm" value="&lt;font style=&quot;font-size:16px&quot; color=&quot;#FFFFFF&quot;&gt;&lt;b&gt;Game Manager&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#FFE7DA&quot;&gt;Core_GameManager · singleton · DeliveryManager.Instance&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#FFFFFF&quot;&gt;&lt;b&gt;DeliveryManager&lt;/b&gt;&lt;/font&gt;&lt;br&gt;• orders: List of DeliveryOrder — 5 customers&lt;br&gt;&amp;nbsp;&amp;nbsp;(houseNumber · locationName · pizzaName · customerName · customerLine · reward)&lt;br&gt;• state: currentIndex · hasPizza · money · levelFinished&lt;br&gt;• levelLabel · shopDisplayName · nextSceneName&lt;br&gt;• Start(): finds shop + houses (InteractZone), UI, HUD, ShiftTimer, TargetMarker&lt;br&gt;• PlayerEntered / PlayerLeft → prompt&lt;br&gt;• Interact(zone):&lt;br&gt;&amp;nbsp;&amp;nbsp;– shop: hasPizza = true · marker → house&lt;br&gt;&amp;nbsp;&amp;nbsp;– house: money += reward · currentIndex++ · +15 s · marker → shop&lt;br&gt;&amp;nbsp;&amp;nbsp;– wrong house / no pizza: dialogue + wrong SFX + onWrongHouse&lt;br&gt;• FinishLevel() → CompleteLevel() → ShowWin(money)&lt;br&gt;• OnShiftEnded() → FailLevel() → ShowFail(reason)&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#FFFFFF&quot;&gt;&lt;b&gt;ShiftTimer&lt;/b&gt;&lt;/font&gt;&lt;br&gt;• 180 s shift (03:00) · resetOnStart&lt;br&gt;• AddTime(+15 s) · AddPenalty() · SetTime() · Pause / Resume&lt;br&gt;• under 15 s → HUD low-time warning (red + pulse)&lt;br&gt;• reaches 0 s → onShiftEnded → DeliveryManager.OnShiftEnded&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#FFFFFF&quot;&gt;&lt;b&gt;Win / Lose rules&lt;/b&gt;&lt;/font&gt;&lt;br&gt;• Goal: 5 / 5 deliveries; every delivery pays reward + 15 s&lt;br&gt;• Win: 5 / 5 → SHIFT COMPLETE → Next Shift / Play Again&lt;br&gt;• Lose: 00:00 → SHIFT OVER → Retry (reloads active scene)&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#FFFFFF&quot;&gt;&lt;b&gt;Support&lt;/b&gt;&lt;/font&gt;&lt;br&gt;• LevelProgress (static): Money · LevelStartMoney · CompletedLevels&lt;br&gt;&amp;nbsp;&amp;nbsp;BeginLevel · CommitMoney · CompleteLevel · FailLevel&lt;br&gt;• LevelDefinition: authoring data — shopBuilding · customers · zone sizes · shift · bonus&lt;br&gt;• Hooks: wrongHouseTimePenalty · onPizzaPickedUp · onDeliveryCompleted&lt;br&gt;&amp;nbsp;&amp;nbsp;onWrongHouse · onLevelCompleted · onLevelFailed" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#D96B43;strokeColor=#5A4D41;strokeWidth=1.5;align=left;verticalAlign=top;spacingLeft=14;spacingRight=12;spacingTop=12;fontColor=#FFFFFF;fontSize=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="800" y="124" width="330" height="736" as="geometry" />
+        </mxCell>
+
+        <!-- ================= COLUMN 4: OUTPUT & SCENE SYSTEMS ================= -->
+        <mxCell id="ui" value="&lt;font style=&quot;font-size:14px&quot; color=&quot;#FFFFFF&quot;&gt;&lt;b&gt;UI and HUD&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#E58B63&quot;&gt;Canvas (Screen Space Overlay · 1920×1080)&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;HUDManager&lt;/b&gt; (Instance)&lt;br&gt;&amp;nbsp;&amp;nbsp;UpdateMission · UpdateMoney · UpdateCarryStatus&lt;br&gt;&amp;nbsp;&amp;nbsp;UpdateTimer — &quot;03:00&quot; → red + pulse under 15 s&lt;br&gt;&amp;nbsp;&amp;nbsp;ShowTimeBonus(&quot;+15s&quot;) · ShowTimePenalty(&quot;-Ns&quot;)&lt;br&gt;&amp;nbsp;&amp;nbsp;ShowInteractionPrompt(&quot;E&quot;) · HideInteractionPrompt&lt;br&gt;&lt;b&gt;TMP_Text&lt;/b&gt;: Mission_Title · Objective_Text · Delivery_Counter &quot;Deliveries: X / 5&quot; · Money_Label · Timer_Value · Status_Text · Bonus_Popup&lt;br&gt;&lt;b&gt;UIManager&lt;/b&gt; — dialogue toast · result panel (dim + card)&lt;br&gt;&amp;nbsp;&amp;nbsp;ShowWin(money) → NEXT SHIFT / PLAY AGAIN&lt;br&gt;&amp;nbsp;&amp;nbsp;ShowFail(reason) → RETRY&lt;br&gt;&amp;nbsp;&amp;nbsp;freezes Time.timeScale = 0 while a result panel is shown&lt;br&gt;&lt;b&gt;EventSystem&lt;/b&gt; + InputSystemUIInputModule" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#241E19;strokeColor=#5A4D41;strokeWidth=1.2;align=left;verticalAlign=top;spacingLeft=12;spacingRight=10;spacingTop=10;fontColor=#E8DED1;fontSize=10.5;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="124" width="300" height="266" as="geometry" />
+        </mxCell>
+
+        <mxCell id="audio" value="&lt;font style=&quot;font-size:14px&quot; color=&quot;#FFFFFF&quot;&gt;&lt;b&gt;Audio&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#E58B63&quot;&gt;AudioManager (Instance · DontDestroyOnLoad · Core_Audio)&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;musicSource&lt;/b&gt; — townMusic for &quot;Town*&quot; scenes · menuMusic for GameMenu / MainMenu&lt;br&gt;&lt;b&gt;sfxSource&lt;/b&gt; — pickup · deliver · wrong · win · click&lt;br&gt;&lt;b&gt;PlayMusic(clip)&lt;/b&gt; (loops) · &lt;b&gt;Play(clip)&lt;/b&gt; · PlayPickup / PlayDeliver / PlayWrong / PlayWin / PlayClick&lt;br&gt;&lt;b&gt;TownAudio&lt;/b&gt; · &lt;b&gt;MainMenuAudio&lt;/b&gt; · &lt;b&gt;ButtonOnClick&lt;/b&gt; call AudioManager" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#241E19;strokeColor=#5A4D41;strokeWidth=1.2;align=left;verticalAlign=top;spacingLeft=12;spacingRight=10;spacingTop=10;fontColor=#E8DED1;fontSize=10.5;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="416" width="300" height="210" as="geometry" />
+        </mxCell>
+
+        <mxCell id="levels" value="&lt;font style=&quot;font-size:14px&quot; color=&quot;#FFFFFF&quot;&gt;&lt;b&gt;Levels&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#E58B63&quot;&gt;SceneManager.LoadScene(name)&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Build Settings&lt;/b&gt;: GameMenu (0) → Town (1) → Town 2 (2)&lt;br&gt;&lt;b&gt;MainMenu&lt;/b&gt;: Title → Level Select → Story → LoadScene(&quot;Town&quot; / &quot;Town 2&quot;); LevelProgress.ResetForNewGame()&lt;br&gt;&lt;b&gt;Win&lt;/b&gt;: nextSceneName — Town → &quot;Town 2&quot;; Town 2 empty = final (Play Again)&lt;br&gt;&lt;b&gt;Retry&lt;/b&gt;: reload active scene · &lt;b&gt;Main Menu&lt;/b&gt;: LoadScene(&quot;GameMenu&quot;)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#241E19;strokeColor=#5A4D41;strokeWidth=1.2;align=left;verticalAlign=top;spacingLeft=12;spacingRight=10;spacingTop=10;fontColor=#E8DED1;fontSize=10.5;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="642" width="300" height="218" as="geometry" />
+        </mxCell>
+
+        <!-- ================= FOOTER ================= -->
+        <mxCell id="footer" value="Editor-only tooling (not in build): PizzaerLevelSetup (measures bounds → zones, Blocks, Build Settings) · GameplayHUDSetup (Canvas, HUD, result panel) · Town2Audit (bounds report)&lt;br&gt;Verified against Assets/_Pizzaer/Scripts (23 scripts) · Scenes: GameMenu · Town · Town 2" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontColor=#8F7F70;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="30" y="880" width="1480" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ================= ARROWS ================= -->
+        <mxCell id="e_input_player" value="move / interact" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#A08A76;strokeWidth=1.6;endArrow=block;endFill=1;endSize=8;fontColor=#F0E6D8;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#1A1612;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.514286;entryDx=0;entryDy=0;" edge="1" parent="1" source="input" target="player">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_player_zones" value="enter zone" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#A08A76;strokeWidth=1.6;endArrow=block;endFill=1;endSize=8;fontColor=#F0E6D8;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#1A1612;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.35;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="player" target="zones">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_zones_player" value="E · pickup / deliver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#A08A76;strokeWidth=1.6;endArrow=block;endFill=1;endSize=8;fontColor=#F0E6D8;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#1A1612;exitX=0.65;exitY=0;exitDx=0;exitDy=0;entryX=0.65;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="zones" target="player">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_zones_gm" value="zone trigger&lt;br&gt;Interact (E)&lt;br&gt;delivery complete" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E58B63;strokeWidth=1.8;endArrow=block;endFill=1;endSize=8;fontColor=#F0E6D8;fontSize=9;fontFamily=Helvetica;labelBackgroundColor=#1A1612;exitX=1;exitY=0.342105;exitDx=0;exitDy=0;entryX=0;entryY=0.592391;entryDx=0;entryDy=0;" edge="1" parent="1" source="zones" target="gm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_gm_ui" value="update" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E58B63;strokeWidth=1.8;endArrow=block;endFill=1;endSize=8;fontColor=#F0E6D8;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#1A1612;exitX=1;exitY=0.1807;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="gm" target="ui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_gm_audio" value="play" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E58B63;strokeWidth=1.8;endArrow=block;endFill=1;endSize=8;fontColor=#F0E6D8;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#1A1612;exitX=1;exitY=0.5394;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="gm" target="audio">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_gm_levels" value="load" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E58B63;strokeWidth=1.8;endArrow=block;endFill=1;endSize=8;fontColor=#F0E6D8;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#1A1612;exitX=1;exitY=0.8519;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="gm" target="levels">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
