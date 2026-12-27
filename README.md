@@ -17,6 +17,7 @@ Made with **Unity 6 (6000.3.8f1)** and the **Universal Render Pipeline (URP)** b
 9. [Team Roles](#team-roles)
 10. [Asset Use](#asset-use)
 11. [Project Docs](#project-docs)
+12. [Project Demo](#Project Demonstration Video )
 
 ---
 
@@ -348,3 +349,8 @@ Paths are inside `Assets/_Pizzaer/` unless they start with `Assets/`.
 | [Architecture](docs/ARCHITECTURE.md) | Technical design in more detail |
 | [NPC how-to](docs/NPC_HOWTO.md) | Adding walkers and customers |
 | [Story](docs/STORY.md) | Original story and dialogue script |
+
+
+## Project Demonstration Video  
+
+Click Link Here: [LINK](https://drive.google.com/file/d/1a5bSoDmktIrWIJx09opfZORUDKcxh5IK/view?usp=sharing)
