@@ -306,9 +306,9 @@ Start from `GameMenu`. The audio manager loads there, so opening `Town` directly
 
 ### Run the Windows build
 
-Run `install/Pizzaner.exe` on 64-bit Windows 10 or 11. This build is from 2026-12-27 and has the menu, Level 1 (Town) and Level 2 (Town 2) with the shift timer and NPCs.
+**Easiest:** download [`Pizzaer-v1.0-windows.zip`](https://github.com/sovanpanha2007/Pizzaer/releases/tag/v1.0) from the Releases page, unzip it and run `Pizzaner.exe` on 64-bit Windows 10 or 11.
 
-The build files are stored with Git LFS. Clone with Git LFS installed (`git lfs install`), because "Download ZIP" on GitHub does not include them.
+The same build is in `install/Pizzaner.exe`. It is from 2026-12-27 and has the menu, Level 1 (Town) and Level 2 (Town 2) with the shift timer and NPCs. Its files are stored with Git LFS, so clone with Git LFS installed (`git lfs install`). "Download ZIP" on GitHub does not include them.
 
 ### Controls
 
@@ -330,7 +330,7 @@ The video shows the current version: [watch on Google Drive](https://drive.googl
 
 The four team members playtested the game internally. No players outside the team tested it, so this README has no outside feedback. The team did not record performance numbers such as frame rate.
 
-**Result:** a playable Windows build (`install/Pizzaner.exe`) with a main menu, level select, two delivery levels, a shift timer with a time bonus, customer NPCs, Win and Lose screens, music and sound effects.
+**Result:** a playable Windows build ([Release v1.0](https://github.com/sovanpanha2007/Pizzaer/releases/tag/v1.0), also in `install/Pizzaner.exe`) with a main menu, level select, two delivery levels, a shift timer with a time bonus, customer NPCs, Win and Lose screens, music and sound effects.
 
 | Town 2 HUD | Shift Complete | Shift Over |
 |:---:|:---:|:---:|
