@@ -4,8 +4,42 @@
 
 Made with **Unity 6 (6000.3.8f1)** and the **Universal Render Pipeline (URP)** by a team of 4.
 
+## Project Overview
+
+**PIZZAER: Grandpa Lim's Opening Day Rush** is a 3D arcade, time-management and pizza delivery game. It is the final project for the **Game Development** course at the Cambodia Academy of Digital Technology (CADT), taught by **Dr. VA Hongly**.
+
+| | |
+|:---|:---|
+| **Engine / language** | Unity 6 (6000.3.8f1), C# |
+| **Platform** | Windows PC |
+| **Perspective** | Third-person, behind the player |
+| **Levels** | Two maps, each one a separate level |
+| **Audience** | Players aged 10 and above, especially casual players who like short, fast arcade games |
+
+**Objectives**
+
+- Build a complete, playable game with a main menu, two levels and result screens.
+- Give each level a delivery goal with a time limit, and add time for each delivery.
+- Apply the Unity and C# skills from the course.
+
+**Scope**
+
+| Included | Not included |
+|:---|:---|
+| Two maps as two separate levels | Pause menu |
+| Delivery objective and shift timer | Traffic system (traffic AI) |
+| Fixed delivery destinations | Random delivery destinations |
+| Time bonus for each delivery | |
+| Customer NPCs | |
+| Win and Lose screens | |
+| Main menu and level select | |
+| Background music and sound effects | |
+
+---
+
 ## Table of Contents
 
+0. [Project Overview](#project-overview)
 1. [Story](#story)
 2. [Gameplay](#gameplay)
 3. [Levels and Orders](#levels-and-orders)
@@ -14,10 +48,11 @@ Made with **Unity 6 (6000.3.8f1)** and the **Universal Render Pipeline (URP)** b
 6. [Game Architecture](#game-architecture)
 7. [Project Structure](#project-structure)
 8. [How to Play](#how-to-play)
-9. [Team Roles](#team-roles)
-10. [Asset Use](#asset-use)
-11. [Project Docs](#project-docs)
-12. [Project Demo](#Project Demonstration Video )
+9. [Testing and Results](#testing-and-results)
+10. [Team Roles](#team-roles)
+11. [Asset Use](#asset-use)
+12. [Project Docs](#project-docs)
+13. [Project Demo](#project-demonstration-video)
 
 ---
 
@@ -269,9 +304,11 @@ Pizzaer/
 
 Start from `GameMenu`. The audio manager loads there, so opening `Town` directly plays without sound.
 
-### Run the Windows build (older version)
+### Run the Windows build
 
-Run `install/Pizzaner.exe` on 64-bit Windows 10 or 11. This build is from 2026-11-16, before Level 2, the shift timer and the NPCs were added.
+Run `install/Pizzaner.exe` on 64-bit Windows 10 or 11. This build is from 2026-12-27 and has the menu, Level 1 (Town) and Level 2 (Town 2) with the shift timer and NPCs.
+
+The build files are stored with Git LFS. Clone with Git LFS installed (`git lfs install`), because "Download ZIP" on GitHub does not include them.
 
 ### Controls
 
@@ -285,7 +322,41 @@ Run `install/Pizzaner.exe` on 64-bit Windows 10 or 11. This build is from 2026-1
 
 ### Demo video
 
-The video shows the older version: [watch on Google Drive](https://drive.google.com/file/d/12qnA9KUoWsw21ieyH_9MScg-a5WfcdJF/view?usp=sharing) or open `install/demo/PizznerGamePlay.mp4`.
+The video shows the current version: [watch on Google Drive](https://drive.google.com/file/d/1a5bSoDmktIrWIJx09opfZORUDKcxh5IK/view?usp=sharing) or open `install/demo/Pizzare Demo.mp4`.
+
+---
+
+## Testing and Results
+
+The four team members playtested the game internally. No players outside the team tested it, so this README has no outside feedback. The team did not record performance numbers such as frame rate.
+
+**Result:** a playable Windows build (`install/Pizzaner.exe`) with a main menu, level select, two delivery levels, a shift timer with a time bonus, customer NPCs, Win and Lose screens, music and sound effects.
+
+| Town 2 HUD | Shift Complete | Shift Over |
+|:---:|:---:|:---:|
+| ![Town 2 HUD](docs/screenshots/town2-hud.png) | ![Win screen](docs/screenshots/town2-win.png) | ![Lose screen](docs/screenshots/town2-fail.png) |
+
+**Bugs and fixes**
+
+| Bug | Fix |
+|:---|:---|
+| The player character changed scale when Play Mode started. | Resolved by the team. |
+
+### Limitations
+
+- The game has no pause menu.
+- The game has no traffic system, so the town has no moving hazards.
+- Delivery destinations are fixed, so replay variety is limited.
+- Only the four team members tested the game.
+
+### Future Improvements
+
+These are ideas, not finished work.
+
+- Add a pause menu.
+- Add a traffic system.
+- Add random delivery destinations.
+- Test the game with players outside the team.
 
 ---
 
@@ -293,10 +364,10 @@ The video shows the older version: [watch on Google Drive](https://drive.google.
 
 | Member | Role | Responsibilities | Main files |
 |:---|:---|:---|:---|
-| **Panha**<br>[sovanpanha2007](https://github.com/sovanpanha2007) | Team lead and core systems | Planning and documentation, delivery and order system, money and win logic, result screens | `Scripts/Core/`<br>`Scripts/UI/UIManager.cs`<br>`Prefabs/Core/` |
-| **Dina**<br>[dina-seng](https://github.com/dina-seng) | Level builder, integrator and builds | Town and Town 2, environment prefabs, HUD and shift timer, level setup tools, merging and the Windows build | `Scenes/Town.unity`<br>`Scenes/Town 2.unity`<br>`Prefabs/Environment/`<br>`Scripts/UI/HUDManager.cs`<br>`Scripts/Gameplay/ShiftTimer.cs` |
-| **Viseth**<br>[lancd](https://github.com/lancd) | Gameplay and mechanics | Player movement and camera, interaction zones, pizza pickup, marker, walker and customer NPCs | `Scripts/Gameplay/`<br>`Prefabs/Player/`<br>`Prefabs/Gameplay/` |
-| **Soth**<br>[PSoth911](https://github.com/PSoth911) | UI, audio and story | Story and dialogue, menu and UI design, typewriter effect, music and sound effects | `Scenes/GameMenu.unity`<br>`Scripts/Audio/`<br>`Scripts/UI/TypewriterEffect.cs`<br>`Art/UI/`, `Audio/` |
+| **Panha**<br>[sovanpanha2007](https://github.com/sovanpanha2007) | Team lead and core systems (Team Leader / Programmer) | Planning and documentation, delivery and order system, money and win logic, result screens | `Scripts/Core/`<br>`Scripts/UI/UIManager.cs`<br>`Prefabs/Core/` |
+| **Dina**<br>[dina-seng](https://github.com/dina-seng) | Level builder, integrator and builds (Designer) | Town and Town 2, environment prefabs, HUD and shift timer, level setup tools, merging and the Windows build | `Scenes/Town.unity`<br>`Scenes/Town 2.unity`<br>`Prefabs/Environment/`<br>`Scripts/UI/HUDManager.cs`<br>`Scripts/Gameplay/ShiftTimer.cs` |
+| **Viseth**<br>[lancd](https://github.com/lancd) | Gameplay and mechanics (Game Mechanic) | Player movement and camera, interaction zones, pizza pickup, marker, walker and customer NPCs | `Scripts/Gameplay/`<br>`Prefabs/Player/`<br>`Prefabs/Gameplay/` |
+| **Soth**<br>[PSoth911](https://github.com/PSoth911) | UI, audio and story (Designer) | Story and dialogue, menu and UI design, typewriter effect, music and sound effects | `Scenes/GameMenu.unity`<br>`Scripts/Audio/`<br>`Scripts/UI/TypewriterEffect.cs`<br>`Art/UI/`, `Audio/` |
 
 ---
 
@@ -349,6 +420,9 @@ Paths are inside `Assets/_Pizzaer/` unless they start with `Assets/`.
 | [Architecture](docs/ARCHITECTURE.md) | Technical design in more detail |
 | [NPC how-to](docs/NPC_HOWTO.md) | Adding walkers and customers |
 | [Story](docs/STORY.md) | Original story and dialogue script |
+| [Architecture diagram](docs/architecture.drawio) | Current scene flow and script map (open in diagrams.net) |
+
+The other files in `docs/` are the original 7-day plan and team rules. The game changed after that plan (it now has a timer, a Lose screen and a second level), so use this README for the final game.
 
 
 ## Project Demonstration Video  
