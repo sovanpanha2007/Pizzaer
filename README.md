@@ -269,9 +269,11 @@ Pizzaer/
 
 Start from `GameMenu`. The audio manager loads there, so opening `Town` directly plays without sound.
 
-### Run the Windows build (older version)
+### Run the Windows build
 
-Run `install/Pizzaner.exe` on 64-bit Windows 10 or 11. This build is from 2026-11-16, before Level 2, the shift timer and the NPCs were added.
+Run `install/Pizzaner.exe` on 64-bit Windows 10 or 11. This build is from 2026-12-27 and has the menu, Level 1 (Town) and Level 2 (Town 2) with the shift timer and NPCs.
+
+The build files are stored with Git LFS. Clone with Git LFS installed (`git lfs install`), because "Download ZIP" on GitHub does not include them.
 
 ### Controls
 
@@ -285,7 +287,7 @@ Run `install/Pizzaner.exe` on 64-bit Windows 10 or 11. This build is from 2026-1
 
 ### Demo video
 
-The video shows the older version: [watch on Google Drive](https://drive.google.com/file/d/12qnA9KUoWsw21ieyH_9MScg-a5WfcdJF/view?usp=sharing) or open `install/demo/PizznerGamePlay.mp4`.
+The video shows the current version: [watch on Google Drive](https://drive.google.com/file/d/1a5bSoDmktIrWIJx09opfZORUDKcxh5IK/view?usp=sharing) or open `install/demo/Pizzare Demo.mp4`.
 
 ---
 
